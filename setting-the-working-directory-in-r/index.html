@@ -9,7 +9,7 @@
   <meta content='Setting the working directory in R - Daniel E. Cook' property='og:title' />
 
 
-<meta property="og:description" content="It is convenient to be able to set the working directory of a script to its parent directory. This allows you to point to the relative path of files associated with it. For example, if your working directory is set to the location of init.sh, then you will be able to read in data/file.dat without specifying its full path. If these files are in a git repo - you can also be assured they will travel together." />
+<meta property="og:description" content="It is convenient to be able to set the working directory of a script to its parent directory. This allows you to point to the relative path of files associated with it. For example, if your working directory is set to the location of init.sh, then you will be able to read in data/file.dat without specifying its full path. If these files are in a git repo, you can also be assured they will travel together." />
 <meta property="og:type" content="article" />
 <meta property="og:url" content="https://www.danielecook.com/setting-the-working-directory-in-r/" />
 
@@ -18,14 +18,17 @@
 
 <meta property="article:modified_time" content="2019-07-09T00:26:29&#43;01:00"/>
 
+<meta property="og:site_name" content="Daniel E. Cook" />
 
 
 
 
+<meta property="article:section" content="posts" />
+
+  <meta property="article:tag" content="R" />
 
 
-
-<meta name="generator" content="Hugo 0.69.1" />
+<meta name="generator" content="Hugo 0.170.0">
 
 <style type="text/css">/*https://coolors.co/afd5aa-f0f2ef-a69f98-3d3d3d-8c6057*/
 :root {
@@ -37,8 +40,8 @@
   --background-color: #fff;
   --max-width: 850px;
 }</style>
-<link href='https://www.danielecook.com/css/tachyons.min.min.css' integrity="" rel="stylesheet" media="screen">
-<link href='https://www.danielecook.com/css/styles.min.css' integrity="" rel="stylesheet" media="screen">
+<link href='/css/tachyons.min.min.26bdac78ece02d33477c6e15098a92672062ca8c56e81dea8452cc0b5ea4c900.css' integrity="sha256-Jr2seOzgLTNHfG4VCYqSZyBiyoxW6B3qhFLMC16kyQA=" rel="stylesheet" media="screen">
+<link href='/css/styles.min.6f8a297dd167fd2f3a27bc7383f9a84d2da2303f66193ba841ceb6c5d6b3b315.css' integrity="sha256-b4opfdFn/S86J7xzg/moTS2iMD9mGTuoQc62xdazsxU=" rel="stylesheet" media="screen">
 
 
 <link rel="icon" 
@@ -85,69 +88,69 @@ type="image/x-icon"/>
     
   </p>
   
-  <div class="lh-copy post-content"><p>It is convenient to be able to set the working directory of a script to its parent directory. This allows you to point to the relative path of files associated with it. For example, if your working directory is set to the location of <code>init.sh</code>, then you will be able to read in <code>data/file.dat</code> without specifying its full path. If these files are in a git repo - you can also be assured they will travel together.</p>
-<div class="highlight"><pre style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4"><code class="language-fallback" data-lang="fallback">├── init.sh
-└── data
-    └── file.dat
-</code></pre></div><p>In <strong>bash</strong> you can set the directory to the location of the script being executed using:</p>
-<div class="highlight"><pre style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4"><code class="language-bash" data-lang="bash">cd <span style="color:#e6db74">&#34;</span><span style="color:#e6db74">${</span>0%/*<span style="color:#e6db74">}</span><span style="color:#e6db74">&#34;</span>
-
-<span style="color:#75715e"># Or more obviously</span>
-cd <span style="color:#e6db74">&#34;</span><span style="color:#66d9ef">$(</span>dirname <span style="color:#e6db74">&#34;</span><span style="color:#e6db74">${</span>BASH_SOURCE[0]<span style="color:#e6db74">}</span><span style="color:#e6db74">&#34;</span><span style="color:#66d9ef">)</span><span style="color:#e6db74">&#34;</span>
-</code></pre></div><p>In <strong>python</strong> you can set the directory to the location of the script being executed using:</p>
-<div class="highlight"><pre style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4"><code class="language-python" data-lang="python"><span style="color:#f92672">import</span> os
-<span style="color:#f92672">from</span> os.path <span style="color:#f92672">import</span> dirname, abspath
-
-os<span style="color:#f92672">.</span>chdir(dirname(abspath(__file__)))
-</code></pre></div><p>In <strong>R</strong>, <del>unfortunately, no straightforward method exists</del> <!-- raw HTML omitted -->Update 2020-06-29 - there is a way to do this; see the 2020-06-29 update below<!-- raw HTML omitted -->. The update below demonstrates how to get the current directory a script is located in, followed by additional ways of setting the working directory based on the git repo or with Rstudio.</p>
+  <div class="lh-copy post-content"><p>It is convenient to be able to set the working directory of a script to its parent directory. This allows you to point to the relative path of files associated with it. For example, if your working directory is set to the location of <code>init.sh</code>, then you will be able to read in <code>data/file.dat</code> without specifying its full path. If these files are in a git repo, you can also be assured they will travel together.</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-fallback" data-lang="fallback"><span style="display:flex;"><span>├── init.sh
+</span></span><span style="display:flex;"><span>└── data
+</span></span><span style="display:flex;"><span>    └── file.dat
+</span></span></code></pre></div><p>In <strong>Bash</strong>, you can set the directory to the location of the script being executed using:</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-bash" data-lang="bash"><span style="display:flex;"><span>cd <span style="color:#e6db74">&#34;</span><span style="color:#e6db74">${</span>0%/*<span style="color:#e6db74">}</span><span style="color:#e6db74">&#34;</span>
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e"># Or more obviously</span>
+</span></span><span style="display:flex;"><span>cd <span style="color:#e6db74">&#34;</span><span style="color:#66d9ef">$(</span>dirname <span style="color:#e6db74">&#34;</span><span style="color:#e6db74">${</span>BASH_SOURCE[0]<span style="color:#e6db74">}</span><span style="color:#e6db74">&#34;</span><span style="color:#66d9ef">)</span><span style="color:#e6db74">&#34;</span>
+</span></span></code></pre></div><p>In <strong>Python</strong>, you can set the directory to the location of the script being executed using:</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-python" data-lang="python"><span style="display:flex;"><span><span style="color:#f92672">import</span> os
+</span></span><span style="display:flex;"><span><span style="color:#f92672">from</span> os.path <span style="color:#f92672">import</span> dirname, abspath
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>os<span style="color:#f92672">.</span>chdir(dirname(abspath(__file__)))
+</span></span></code></pre></div><p>In <strong>R</strong>, <del>unfortunately, no straightforward method exists</del> <strong>Update 2020-06-29 - there is a way to do this; see the 2020-06-29 update below</strong>. The update below demonstrates how to get the current directory a script is located in, followed by additional ways of setting the working directory based on the git repo or with RStudio.</p>
 <h3 id="update-2020-06-29---a-way-to-get-the-script-directory-in-r">Update: 2020-06-29 - A way to get the script directory in R</h3>
-<p>There is a way to set the working directory to a script location, <a href="https://github.com/molgenis/molgenis-pipelines/wiki/How-to-source-another_file.R-from-within-your-R-script">as shown here</a>, you can get the location of a script using the function below.</p>
-<div class="highlight"><pre style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4"><code class="language-r" data-lang="r">LocationOfThisScript <span style="color:#f92672">=</span> <span style="color:#a6e22e">function</span>() <span style="color:#75715e"># Function LocationOfThisScript returns the location of this .R script (may be needed to source other files in same dir)</span>
-{
-	this.file <span style="color:#f92672">=</span> <span style="color:#66d9ef">NULL</span>
-	<span style="color:#75715e"># This file may be &#39;sourced&#39;</span>
-	<span style="color:#a6e22e">for </span>(i in <span style="color:#f92672">-</span>(<span style="color:#ae81ff">1</span><span style="color:#f92672">:</span><span style="color:#a6e22e">sys.nframe</span>())) {
-		<span style="color:#a6e22e">if </span>(<span style="color:#a6e22e">identical</span>(<span style="color:#a6e22e">sys.function</span>(i), base<span style="color:#f92672">::</span>source)) this.file <span style="color:#f92672">=</span> (<span style="color:#a6e22e">normalizePath</span>(<span style="color:#a6e22e">sys.frame</span>(i)<span style="color:#f92672">$</span>ofile))
-	}
-
-	<span style="color:#a6e22e">if </span>(<span style="color:#f92672">!</span><span style="color:#a6e22e">is.null</span>(this.file)) <span style="color:#a6e22e">return</span>(<span style="color:#a6e22e">dirname</span>(this.file))
-
-	<span style="color:#75715e"># But it may also be called from the command line</span>
-	cmd.args <span style="color:#f92672">=</span> <span style="color:#a6e22e">commandArgs</span>(trailingOnly <span style="color:#f92672">=</span> <span style="color:#66d9ef">FALSE</span>)
-	cmd.args.trailing <span style="color:#f92672">=</span> <span style="color:#a6e22e">commandArgs</span>(trailingOnly <span style="color:#f92672">=</span> <span style="color:#66d9ef">TRUE</span>)
-	cmd.args <span style="color:#f92672">=</span> cmd.args<span style="color:#a6e22e">[seq.int</span>(from<span style="color:#f92672">=</span><span style="color:#ae81ff">1</span>, length.out<span style="color:#f92672">=</span><span style="color:#a6e22e">length</span>(cmd.args) <span style="color:#f92672">-</span> <span style="color:#a6e22e">length</span>(cmd.args.trailing))]
-	res <span style="color:#f92672">=</span> <span style="color:#a6e22e">gsub</span>(<span style="color:#e6db74">&#34;^(?:--file=(.*)|.*)$&#34;</span>, <span style="color:#e6db74">&#34;\\1&#34;</span>, cmd.args)
-
-	<span style="color:#75715e"># If multiple --file arguments are given, R uses the last one</span>
-	res <span style="color:#f92672">=</span> <span style="color:#a6e22e">tail</span>(res[res <span style="color:#f92672">!=</span> <span style="color:#e6db74">&#34;&#34;</span>], <span style="color:#ae81ff">1</span>)
-	<span style="color:#a6e22e">if </span>(<span style="color:#ae81ff">0</span> <span style="color:#f92672">&lt;</span> <span style="color:#a6e22e">length</span>(res)) <span style="color:#a6e22e">return</span>(<span style="color:#a6e22e">dirname</span>(res))
-
-	<span style="color:#75715e"># Both are not the case. Maybe we are in an R GUI?</span>
-	<span style="color:#a6e22e">return</span>(<span style="color:#66d9ef">NULL</span>)
-}
-current.dir <span style="color:#f92672">=</span> <span style="color:#a6e22e">LocationOfThisScript</span>()
-</code></pre></div><h3 id="setwd-to-script-location-when-calling-rscript">setwd to script location when calling <code>Rscript</code></h3>
-<div class="highlight"><pre style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4"><code class="language-r" data-lang="r">getScriptPath <span style="color:#f92672">&lt;-</span> <span style="color:#a6e22e">function</span>(){
-    cmd.args <span style="color:#f92672">&lt;-</span> <span style="color:#a6e22e">commandArgs</span>()
-    m <span style="color:#f92672">&lt;-</span> <span style="color:#a6e22e">regexpr</span>(<span style="color:#e6db74">&#34;(?&lt;=^--file=).+&#34;</span>, cmd.args, perl<span style="color:#f92672">=</span><span style="color:#66d9ef">TRUE</span>)
-    script.dir <span style="color:#f92672">&lt;-</span> <span style="color:#a6e22e">dirname</span>(<span style="color:#a6e22e">regmatches</span>(cmd.args, m))
-    <span style="color:#a6e22e">if</span>(<span style="color:#a6e22e">length</span>(script.dir) <span style="color:#f92672">==</span> <span style="color:#ae81ff">0</span>) <span style="color:#a6e22e">stop</span>(<span style="color:#e6db74">&#34;can&#39;t determine script dir: please call the script with Rscript&#34;</span>)
-    <span style="color:#a6e22e">if</span>(<span style="color:#a6e22e">length</span>(script.dir) <span style="color:#f92672">&gt;</span> <span style="color:#ae81ff">1</span>) <span style="color:#a6e22e">stop</span>(<span style="color:#e6db74">&#34;can&#39;t determine script dir: more than one &#39;--file&#39; argument detected&#34;</span>)
-    <span style="color:#a6e22e">return</span>(script.dir)
-}
-
-<span style="color:#75715e"># Setting the script path would then be:</span>
-<span style="color:#a6e22e">setwd</span>(<span style="color:#a6e22e">getScriptPath</span>())
-</code></pre></div><h3 id="setwd-to-script-location-in-rstudio">setwd to script location in Rstudio</h3>
-<div class="highlight"><pre style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4"><code class="language-r" data-lang="r"><span style="color:#75715e"># This will not throw an error if you are not using rstudio.</span>
-<span style="color:#a6e22e">try</span>(<span style="color:#a6e22e">setwd</span>(<span style="color:#a6e22e">dirname</span>(rstudioapi<span style="color:#f92672">::</span><span style="color:#a6e22e">getActiveDocumentContext</span>()<span style="color:#f92672">$</span>path)))
-</code></pre></div><h3 id="setting-the-script-path-relative-to-the-git-repo">Setting the script path relative to the git repo</h3>
-<p>Most of my code resides in git repositories - so an alternative to setting the working directory to the location of a script is to set it to the location of a git repository. Here is how I do that in R:</p>
-<div class="highlight"><pre style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4"><code class="language-r" data-lang="r"><span style="color:#75715e"># First set the working directory to the location of a script (useful for working in Rstudio)</span>
-<span style="color:#a6e22e">try</span>(<span style="color:#a6e22e">setwd</span>(<span style="color:#a6e22e">dirname</span>(rstudioapi<span style="color:#f92672">::</span><span style="color:#a6e22e">getActiveDocumentContext</span>()<span style="color:#f92672">$</span>path)))
-<span style="color:#75715e"># Next, set the directory relative to the git repo</span>
-<span style="color:#a6e22e">setwd</span>(<span style="color:#a6e22e">system</span>(<span style="color:#e6db74">&#34;git rev-parse --show-toplevel&#34;</span>, intern<span style="color:#f92672">=</span>T))
-</code></pre></div><p>The big advantage of this approach is that you can call the script from anywhere while you are located in its git repo, and it will always execute from the base or top-level of that repo.</p>
+<p>There is a way to set the working directory to a script location. <a href="https://github.com/molgenis/molgenis-pipelines/wiki/How-to-source-another_file.R-from-within-your-R-script">As shown here</a>, you can get the location of a script using the function below.</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-r" data-lang="r"><span style="display:flex;"><span>LocationOfThisScript <span style="color:#f92672">=</span> <span style="color:#66d9ef">function</span>() <span style="color:#75715e"># Function LocationOfThisScript returns the location of this .R script (may be needed to source other files in same dir)</span>
+</span></span><span style="display:flex;"><span>{
+</span></span><span style="display:flex;"><span>	this.file <span style="color:#f92672">=</span> <span style="color:#66d9ef">NULL</span>
+</span></span><span style="display:flex;"><span>	<span style="color:#75715e"># This file may be &#39;sourced&#39;</span>
+</span></span><span style="display:flex;"><span>	<span style="color:#66d9ef">for</span> (i <span style="color:#66d9ef">in</span> <span style="color:#f92672">-</span>(<span style="color:#ae81ff">1</span><span style="color:#f92672">:</span><span style="color:#a6e22e">sys.nframe</span>())) {
+</span></span><span style="display:flex;"><span>		<span style="color:#66d9ef">if</span> (<span style="color:#a6e22e">identical</span>(<span style="color:#a6e22e">sys.function</span>(i), base<span style="color:#f92672">::</span>source)) this.file <span style="color:#f92672">=</span> (<span style="color:#a6e22e">normalizePath</span>(<span style="color:#a6e22e">sys.frame</span>(i)<span style="color:#f92672">$</span>ofile))
+</span></span><span style="display:flex;"><span>	}
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>	<span style="color:#66d9ef">if</span> (<span style="color:#f92672">!</span><span style="color:#a6e22e">is.null</span>(this.file)) <span style="color:#66d9ef">return</span>(<span style="color:#a6e22e">dirname</span>(this.file))
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>	<span style="color:#75715e"># But it may also be called from the command line</span>
+</span></span><span style="display:flex;"><span>	cmd.args <span style="color:#f92672">=</span> <span style="color:#a6e22e">commandArgs</span>(trailingOnly <span style="color:#f92672">=</span> <span style="color:#66d9ef">FALSE</span>)
+</span></span><span style="display:flex;"><span>	cmd.args.trailing <span style="color:#f92672">=</span> <span style="color:#a6e22e">commandArgs</span>(trailingOnly <span style="color:#f92672">=</span> <span style="color:#66d9ef">TRUE</span>)
+</span></span><span style="display:flex;"><span>	cmd.args <span style="color:#f92672">=</span> cmd.args<span style="color:#a6e22e">[seq.int</span>(from<span style="color:#f92672">=</span><span style="color:#ae81ff">1</span>, length.out<span style="color:#f92672">=</span><span style="color:#a6e22e">length</span>(cmd.args) <span style="color:#f92672">-</span> <span style="color:#a6e22e">length</span>(cmd.args.trailing))]
+</span></span><span style="display:flex;"><span>	res <span style="color:#f92672">=</span> <span style="color:#a6e22e">gsub</span>(<span style="color:#e6db74">&#34;^(?:--file=(.*)|.*)$&#34;</span>, <span style="color:#e6db74">&#34;\\1&#34;</span>, cmd.args)
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>	<span style="color:#75715e"># If multiple --file arguments are given, R uses the last one</span>
+</span></span><span style="display:flex;"><span>	res <span style="color:#f92672">=</span> <span style="color:#a6e22e">tail</span>(res[res <span style="color:#f92672">!=</span> <span style="color:#e6db74">&#34;&#34;</span>], <span style="color:#ae81ff">1</span>)
+</span></span><span style="display:flex;"><span>	<span style="color:#66d9ef">if</span> (<span style="color:#ae81ff">0</span> <span style="color:#f92672">&lt;</span> <span style="color:#a6e22e">length</span>(res)) <span style="color:#66d9ef">return</span>(<span style="color:#a6e22e">dirname</span>(res))
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>	<span style="color:#75715e"># Both are not the case. Maybe we are in an R GUI?</span>
+</span></span><span style="display:flex;"><span>	<span style="color:#66d9ef">return</span>(<span style="color:#66d9ef">NULL</span>)
+</span></span><span style="display:flex;"><span>}
+</span></span><span style="display:flex;"><span>current.dir <span style="color:#f92672">=</span> <span style="color:#a6e22e">LocationOfThisScript</span>()
+</span></span></code></pre></div><h3 id="setwd-to-script-location-when-calling-rscript">setwd to script location when calling <code>Rscript</code></h3>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-r" data-lang="r"><span style="display:flex;"><span>getScriptPath <span style="color:#f92672">&lt;-</span> <span style="color:#66d9ef">function</span>(){
+</span></span><span style="display:flex;"><span>    cmd.args <span style="color:#f92672">&lt;-</span> <span style="color:#a6e22e">commandArgs</span>()
+</span></span><span style="display:flex;"><span>    m <span style="color:#f92672">&lt;-</span> <span style="color:#a6e22e">regexpr</span>(<span style="color:#e6db74">&#34;(?&lt;=^--file=).+&#34;</span>, cmd.args, perl<span style="color:#f92672">=</span><span style="color:#66d9ef">TRUE</span>)
+</span></span><span style="display:flex;"><span>    script.dir <span style="color:#f92672">&lt;-</span> <span style="color:#a6e22e">dirname</span>(<span style="color:#a6e22e">regmatches</span>(cmd.args, m))
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">if</span>(<span style="color:#a6e22e">length</span>(script.dir) <span style="color:#f92672">==</span> <span style="color:#ae81ff">0</span>) <span style="color:#a6e22e">stop</span>(<span style="color:#e6db74">&#34;can&#39;t determine script dir: please call the script with Rscript&#34;</span>)
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">if</span>(<span style="color:#a6e22e">length</span>(script.dir) <span style="color:#f92672">&gt;</span> <span style="color:#ae81ff">1</span>) <span style="color:#a6e22e">stop</span>(<span style="color:#e6db74">&#34;can&#39;t determine script dir: more than one &#39;--file&#39; argument detected&#34;</span>)
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">return</span>(script.dir)
+</span></span><span style="display:flex;"><span>}
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e"># Setting the script path would then be:</span>
+</span></span><span style="display:flex;"><span><span style="color:#a6e22e">setwd</span>(<span style="color:#a6e22e">getScriptPath</span>())
+</span></span></code></pre></div><h3 id="setwd-to-script-location-in-rstudio">setwd to script location in RStudio</h3>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-r" data-lang="r"><span style="display:flex;"><span><span style="color:#75715e"># This will not throw an error if you are not using rstudio.</span>
+</span></span><span style="display:flex;"><span><span style="color:#a6e22e">try</span>(<span style="color:#a6e22e">setwd</span>(<span style="color:#a6e22e">dirname</span>(rstudioapi<span style="color:#f92672">::</span><span style="color:#a6e22e">getActiveDocumentContext</span>()<span style="color:#f92672">$</span>path)))
+</span></span></code></pre></div><h3 id="setting-the-script-path-relative-to-the-git-repo">Setting the script path relative to the git repo</h3>
+<p>Most of my code resides in git repositories, so an alternative to setting the working directory to the location of a script is to set it to the location of a git repository. Here is how I do that in R:</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-r" data-lang="r"><span style="display:flex;"><span><span style="color:#75715e"># First set the working directory to the location of a script (useful for working in Rstudio)</span>
+</span></span><span style="display:flex;"><span><span style="color:#a6e22e">try</span>(<span style="color:#a6e22e">setwd</span>(<span style="color:#a6e22e">dirname</span>(rstudioapi<span style="color:#f92672">::</span><span style="color:#a6e22e">getActiveDocumentContext</span>()<span style="color:#f92672">$</span>path)))
+</span></span><span style="display:flex;"><span><span style="color:#75715e"># Next, set the directory relative to the git repo</span>
+</span></span><span style="display:flex;"><span><span style="color:#a6e22e">setwd</span>(<span style="color:#a6e22e">system</span>(<span style="color:#e6db74">&#34;git rev-parse --show-toplevel&#34;</span>, intern<span style="color:#f92672">=</span>T))
+</span></span></code></pre></div><p>The big advantage of this approach is that you can call the script from anywhere while you are located in its git repo, and it will always execute from the base or top-level of that repo.</p>
 </div>
   
         <div id='comments'></div>
@@ -181,15 +184,15 @@ current.dir <span style="color:#f92672">=</span> <span style="color:#a6e22e">Loc
 
   <div class='cb'></div>
 <footer class="content-width mt3 mb4 f6 center ph3 gray tc tl-l">
-    <a href="http://creativecommons.org/licenses/by/3.0/deed.en_US" class='cc'>CC</a>
+    <a href="https://creativecommons.org/licenses/by-sa/4.0/" class='cc' title="Creative Commons Attribution-ShareAlike 4.0 International License">CC</a>
     <br /><br />
 </footer>
   
 
 
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/tocbot/4.4.2/tocbot.min.js"></script>
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/tocbot/4.4.2/tocbot.css">
+<script src="/vendor/tocbot/tocbot.min.d40d0ac62013e692bc18358b968815c91339211cf6df1da77dee2bd3db34b7fa.js" integrity="sha256-1A0KxiAT5pK8GDWLlogVyRM5IRz23x2nfe4r09s0t/o="></script>
+<link rel="stylesheet" href="/vendor/tocbot/tocbot.cd3374afed0e29a22fdb1a9e34d218c4d934a5627af88a8f19cd620e0573585d.css" integrity="sha256-zTN0r&#43;0OKaIv2xqeNNIYxNk0pWJ6&#43;IqPGc1iDgVzWF0=">
 <style>.is-active-link::before { background-color: var(--secondary-color); }</style>
 
 
@@ -243,7 +246,7 @@ if (document.getElementById("contents-list") !== null && document.getElementsByC
 
 
 
-  <script src='https://www.danielecook.com/js/instantclick.js' integrity="" data-no-instant></script>
+  <script src='/js/instantclick.bef6d6fc548b159f3ba2e041e0573beee74ec149a61f0dc5ba22239f80a6830d.js' integrity="sha256-vvbW/FSLFZ87ouBB4Fc77udOwUmmHw3FuiIjn4Cmgw0=" data-no-instant></script>
     <script data-no-instant>
 
     function utterances(index) {
@@ -264,20 +267,6 @@ if (document.getElementById("contents-list") !== null && document.getElementsByC
         utterances(location.pathname + location.search)
     });
 
-
-    (function (i, s, o, g, r, a, m) {
-        i['GoogleAnalyticsObject'] = r; i[r] = i[r] || function () {
-            (i[r].q = i[r].q || []).push(arguments)
-        }, i[r].l = 1 * new Date(); a = s.createElement(o),
-            m = s.getElementsByTagName(o)[0]; a.async = 1; a.src = g; m.parentNode.insertBefore(a, m)
-        })(window, document, 'script', 'https://www.google-analytics.com/analytics.js', 'ga');
-
-        ga('create', 'UA-39176354-1', 'auto');
-
-        InstantClick.on('change', function() {
-            ga('send', 'pageview', location.pathname + location.search);
-      });
-       
 
     InstantClick.init();
     </script>

@@ -12,10 +12,10 @@
 <meta property="og:description" content="The UCSC Genome browser has a publicly available MySQL database. There are a lot of different ways you can use it, including:
 
 Annotating a small dataset
-Understanding how data is formatted, and can be used.
-Browsing Data
+Understanding how data is formatted and can be used
+Browsing data
 
-If you are on a mac – Sequel Pro is a fantastic tool for browsing." />
+If you are on a Mac, Sequel Pro is a fantastic tool for browsing." />
 <meta property="og:type" content="article" />
 <meta property="og:url" content="https://www.danielecook.com/accessing-the-ucsc-genome-browser-mysql-database/" />
 
@@ -24,14 +24,17 @@ If you are on a mac – Sequel Pro is a fantastic tool for browsing." />
 
 <meta property="article:modified_time" content="2013-11-02T00:00:00&#43;00:00"/>
 
+<meta property="og:site_name" content="Daniel E. Cook" />
 
 
 
 
+<meta property="article:section" content="posts" />
+
+  <meta property="article:tag" content="SQL" />
 
 
-
-<meta name="generator" content="Hugo 0.69.1" />
+<meta name="generator" content="Hugo 0.170.0">
 
 <style type="text/css">/*https://coolors.co/afd5aa-f0f2ef-a69f98-3d3d3d-8c6057*/
 :root {
@@ -43,8 +46,8 @@ If you are on a mac – Sequel Pro is a fantastic tool for browsing." />
   --background-color: #fff;
   --max-width: 850px;
 }</style>
-<link href='https://www.danielecook.com/css/tachyons.min.min.css' integrity="" rel="stylesheet" media="screen">
-<link href='https://www.danielecook.com/css/styles.min.css' integrity="" rel="stylesheet" media="screen">
+<link href='/css/tachyons.min.min.26bdac78ece02d33477c6e15098a92672062ca8c56e81dea8452cc0b5ea4c900.css' integrity="sha256-Jr2seOzgLTNHfG4VCYqSZyBiyoxW6B3qhFLMC16kyQA=" rel="stylesheet" media="screen">
+<link href='/css/styles.min.6f8a297dd167fd2f3a27bc7383f9a84d2da2303f66193ba841ceb6c5d6b3b315.css' integrity="sha256-b4opfdFn/S86J7xzg/moTS2iMD9mGTuoQc62xdazsxU=" rel="stylesheet" media="screen">
 
 
 <link rel="icon" 
@@ -94,18 +97,18 @@ type="image/x-icon"/>
   <div class="lh-copy post-content"><p>The UCSC Genome browser has a <a href="http://genome.ucsc.edu/goldenPath/help/mysql.html">publicly available MySQL database</a>. There are a lot of different ways you can use it, including:</p>
 <ul>
 <li>Annotating a small dataset</li>
-<li>Understanding how data is formatted, and can be used.</li>
-<li>Browsing Data</li>
+<li>Understanding how data is formatted and can be used</li>
+<li>Browsing data</li>
 </ul>
-<p>If you are on a mac – <a href="http://www.sequelpro.com/">Sequel Pro</a> is a fantastic tool for browsing.</p>
+<p>If you are on a Mac, <a href="http://www.sequelpro.com/">Sequel Pro</a> is a fantastic tool for browsing.</p>
 <h1 id="connecting">Connecting</h1>
-<p>To browse the UCSC genome browser database, download <a href="http://www.sequelpro.com/">Sequal Pro</a> and enter in the following connection information into the login screen:</p>
-<p><!-- raw HTML omitted --></p>
+<p>To browse the UCSC genome browser database, download <a href="http://www.sequelpro.com/">Sequel Pro</a> and enter the following connection information into the login screen:</p>
+<img src="/Screen-Shot-2013-10-25-at-3.56.23-PM.png" alt="UCSC MySQL" />
 <p>You should be presented with a screen that looks like this:</p>
-<p><a href="/Screen-Shot-2013-10-25-at-4.05.16-PM1.png"><!-- raw HTML omitted --></a></p>
-<p>Databases are represented as <strong>Connection/Resource &gt; Database &gt; Tables &gt; Rows</strong>. Sequal pro lets you connect to the UCSC Browser MySQL server. Each <strong>database</strong> represents a different genome. Remember that genomes change and improve over time – so there are multiple <strong>builds</strong> of each genome (e.g. hg18 and hg19) represented by separate databases.</p>
+<p><a href="/Screen-Shot-2013-10-25-at-4.05.16-PM1.png"><img src="/Screen-Shot-2013-10-25-at-4.05.16-PM1.png" alt="Browsing UCSC Genome MySQL database" /></a></p>
+<p>Databases are represented as <strong>Connection/Resource &gt; Database &gt; Tables &gt; Rows</strong>. Sequel Pro lets you connect to the UCSC Browser MySQL server. Each <strong>database</strong> represents a different genome. Remember that genomes change and improve over time – so there are multiple <strong>builds</strong> of each genome (e.g. hg18 and hg19) represented by separate databases.</p>
 <p>Within each database are tables. These are the same tables referred to on the UCSC website – and you can find out more about what the data represents on the browser website by clicking ‘describe table schema’ for the table of interest as shown below.</p>
-<p><a href="/Screen-Shot-2013-10-25-at-3.51.29-PM.png"><!-- raw HTML omitted --></a></p></div>
+<p><a href="/Screen-Shot-2013-10-25-at-3.51.29-PM.png"><img src="/Screen-Shot-2013-10-25-at-3.51.29-PM.png"  /></a></p></div>
   
         <div id='comments'></div>
   
@@ -138,15 +141,15 @@ type="image/x-icon"/>
 
   <div class='cb'></div>
 <footer class="content-width mt3 mb4 f6 center ph3 gray tc tl-l">
-    <a href="http://creativecommons.org/licenses/by/3.0/deed.en_US" class='cc'>CC</a>
+    <a href="https://creativecommons.org/licenses/by-sa/4.0/" class='cc' title="Creative Commons Attribution-ShareAlike 4.0 International License">CC</a>
     <br /><br />
 </footer>
   
 
 
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/tocbot/4.4.2/tocbot.min.js"></script>
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/tocbot/4.4.2/tocbot.css">
+<script src="/vendor/tocbot/tocbot.min.d40d0ac62013e692bc18358b968815c91339211cf6df1da77dee2bd3db34b7fa.js" integrity="sha256-1A0KxiAT5pK8GDWLlogVyRM5IRz23x2nfe4r09s0t/o="></script>
+<link rel="stylesheet" href="/vendor/tocbot/tocbot.cd3374afed0e29a22fdb1a9e34d218c4d934a5627af88a8f19cd620e0573585d.css" integrity="sha256-zTN0r&#43;0OKaIv2xqeNNIYxNk0pWJ6&#43;IqPGc1iDgVzWF0=">
 <style>.is-active-link::before { background-color: var(--secondary-color); }</style>
 
 
@@ -200,7 +203,7 @@ if (document.getElementById("contents-list") !== null && document.getElementsByC
 
 
 
-  <script src='https://www.danielecook.com/js/instantclick.js' integrity="" data-no-instant></script>
+  <script src='/js/instantclick.bef6d6fc548b159f3ba2e041e0573beee74ec149a61f0dc5ba22239f80a6830d.js' integrity="sha256-vvbW/FSLFZ87ouBB4Fc77udOwUmmHw3FuiIjn4Cmgw0=" data-no-instant></script>
     <script data-no-instant>
 
     function utterances(index) {
@@ -221,20 +224,6 @@ if (document.getElementById("contents-list") !== null && document.getElementsByC
         utterances(location.pathname + location.search)
     });
 
-
-    (function (i, s, o, g, r, a, m) {
-        i['GoogleAnalyticsObject'] = r; i[r] = i[r] || function () {
-            (i[r].q = i[r].q || []).push(arguments)
-        }, i[r].l = 1 * new Date(); a = s.createElement(o),
-            m = s.getElementsByTagName(o)[0]; a.async = 1; a.src = g; m.parentNode.insertBefore(a, m)
-        })(window, document, 'script', 'https://www.google-analytics.com/analytics.js', 'ga');
-
-        ga('create', 'UA-39176354-1', 'auto');
-
-        InstantClick.on('change', function() {
-            ga('send', 'pageview', location.pathname + location.search);
-      });
-       
 
     InstantClick.init();
     </script>

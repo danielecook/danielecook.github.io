@@ -9,8 +9,8 @@
   <meta content='A function for retrieving SNP data from Entrez using BioPython - Daniel E. Cook' property='og:title' />
 
 
-<meta property="og:description" content="Biopython is a great tool for interacting with biological databases. I use it to retrieve records from NCBI’s Entrez databases including Pubmed.
-Unfortunately – one notable database biopython has trouble working with is the SNP database. This is due to the Bio.Entrez parser being unable to handle the XML returned from this database. One solution is to use a built in Python XML parser, but I thought I’d try to come up with an easier solution." />
+<meta property="og:description" content="Biopython is a great tool for interacting with biological databases. I use it to retrieve records from NCBI’s Entrez databases including PubMed.
+Unfortunately, one notable database Biopython has trouble working with is the SNP database. This is due to the Bio.Entrez parser being unable to handle the XML returned from this database. One solution is to use a built-in Python XML parser, but I thought I’d try to come up with an easier solution." />
 <meta property="og:type" content="article" />
 <meta property="og:url" content="https://www.danielecook.com/a-function-for-retrieving-snp-data-from-entrez-using-biopython/" />
 
@@ -19,14 +19,17 @@ Unfortunately – one notable database biopython has trouble working with is the
 
 <meta property="article:modified_time" content="2013-06-06T00:00:00&#43;00:00"/>
 
+<meta property="og:site_name" content="Daniel E. Cook" />
 
 
 
 
+<meta property="article:section" content="posts" />
+
+  <meta property="article:tag" content="gist" />
 
 
-
-<meta name="generator" content="Hugo 0.69.1" />
+<meta name="generator" content="Hugo 0.170.0">
 
 <style type="text/css">/*https://coolors.co/afd5aa-f0f2ef-a69f98-3d3d3d-8c6057*/
 :root {
@@ -38,8 +41,8 @@ Unfortunately – one notable database biopython has trouble working with is the
   --background-color: #fff;
   --max-width: 850px;
 }</style>
-<link href='https://www.danielecook.com/css/tachyons.min.min.css' integrity="" rel="stylesheet" media="screen">
-<link href='https://www.danielecook.com/css/styles.min.css' integrity="" rel="stylesheet" media="screen">
+<link href='/css/tachyons.min.min.26bdac78ece02d33477c6e15098a92672062ca8c56e81dea8452cc0b5ea4c900.css' integrity="sha256-Jr2seOzgLTNHfG4VCYqSZyBiyoxW6B3qhFLMC16kyQA=" rel="stylesheet" media="screen">
+<link href='/css/styles.min.6f8a297dd167fd2f3a27bc7383f9a84d2da2303f66193ba841ceb6c5d6b3b315.css' integrity="sha256-b4opfdFn/S86J7xzg/moTS2iMD9mGTuoQc62xdazsxU=" rel="stylesheet" media="screen">
 
 
 <link rel="icon" 
@@ -86,172 +89,172 @@ type="image/x-icon"/>
     
   </p>
   
-  <div class="lh-copy post-content"><p><a href="http://biopython.org/">Biopython</a> is a great tool for interacting with biological databases. I use it to retrieve records from <a href="http://www.ncbi.nlm.nih.gov/About/tools/restable_mol.html">NCBI’s Entrez databases</a> including Pubmed.</p>
-<p>Unfortunately – one notable database biopython has trouble working with is the <a href="http://www.ncbi.nlm.nih.gov/snp">SNP</a> database. This is due to the <code>Bio.Entrez</code> parser being unable to handle the XML returned from this database. One solution is to use a built in Python XML parser, but I thought I’d try to come up with an easier solution.</p>
-<p>To solve this problem – I wrote a function for retrieving SNP data, and parsing it into an array.</p>
-<div class="highlight"><pre style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4"><code class="language-python" data-lang="python"><span style="color:#f92672">from</span> pprint <span style="color:#f92672">import</span> pprint <span style="color:#66d9ef">as</span> pp
-<span style="color:#f92672">from</span> Bio <span style="color:#f92672">import</span> Entrez
-
-Entrez<span style="color:#f92672">.</span>email <span style="color:#f92672">=</span> <span style="color:#e6db74">&#34;YOUR@EMAIL.HERE&#34;</span>
-
-<span style="color:#66d9ef">def</span> <span style="color:#a6e22e">pull_line</span>(var_set, line):
-    <span style="color:#e6db74">&#34;&#34;&#34;
-</span><span style="color:#e6db74">    This function parses data from lines in one of three ways:
-</span><span style="color:#e6db74">    1.) Pulls variables out of a particular line when defined as &#34;variablename=[value]&#34; - uses a string to find the variable.
-</span><span style="color:#e6db74">    2.) Pulls variables based on a set position within a line [splits the line by &#39;|&#39;]
-</span><span style="color:#e6db74">    3.) Defines variables that can be identified based on a limited possible set of values - [categorical variable, specified using an array]
-</span><span style="color:#e6db74">    &#34;&#34;&#34;</span>
-    line_set <span style="color:#f92672">=</span> {}
-    <span style="color:#66d9ef">for</span> k,v <span style="color:#f92672">in</span> var_set<span style="color:#f92672">.</span>items():
-        <span style="color:#66d9ef">if</span> type(v) <span style="color:#f92672">==</span> str:
-            <span style="color:#66d9ef">try</span>:
-                line_set[k] <span style="color:#f92672">=</span> [x <span style="color:#66d9ef">for</span> x <span style="color:#f92672">in</span> line <span style="color:#66d9ef">if</span> x<span style="color:#f92672">.</span>startswith(v)][<span style="color:#ae81ff">0</span>]<span style="color:#f92672">.</span>replace(v,<span style="color:#e6db74">&#39;&#39;</span>)
-            <span style="color:#66d9ef">except</span>:
-                <span style="color:#66d9ef">pass</span>
-        <span style="color:#66d9ef">elif</span> type(v) <span style="color:#f92672">==</span> int:
-            <span style="color:#66d9ef">try</span>:
-                line_set[k] <span style="color:#f92672">=</span> line[v]
-            <span style="color:#66d9ef">except</span>:
-                <span style="color:#66d9ef">pass</span>
-        <span style="color:#66d9ef">else</span>:
-            <span style="color:#66d9ef">try</span>:
-                line_set[k] <span style="color:#f92672">=</span> [x <span style="color:#66d9ef">for</span> x <span style="color:#f92672">in</span> line <span style="color:#66d9ef">if</span> x <span style="color:#f92672">in</span> v][<span style="color:#ae81ff">0</span>]
-            <span style="color:#66d9ef">except</span>:
-                <span style="color:#66d9ef">pass</span>
-    <span style="color:#66d9ef">return</span> line_set
-
-<span style="color:#66d9ef">def</span> <span style="color:#a6e22e">pull_vars</span>(var_set,line_start,line,multi<span style="color:#f92672">=</span>False):
-    <span style="color:#e6db74">&#34;&#34;&#34;
-</span><span style="color:#e6db74">    Delegates and compiles data from entrez flat files dependent on whether
-</span><span style="color:#e6db74">    the type of data trying to be pulled is contained in unique vs. non-unique lines.
-</span><span style="color:#e6db74">    For example - the first line of the flat file is always something like this:
-</span><span style="color:#e6db74">    rs12009 | Homo Sapiens | 9606 | etc.
-</span><span style="color:#e6db74">    This line is unique (refers to RefSnp identifier)- and only occurs once in each flat file. On the other hand, lines
-</span><span style="color:#e6db74">    beginning with &#34;ss[number]&#34; refer to &#39;submitted snp&#39; numbers and can appear multiple times.
-</span><span style="color:#e6db74">    &#34;&#34;&#34;</span>
-    lineset <span style="color:#f92672">=</span> [x<span style="color:#f92672">.</span>split(<span style="color:#e6db74">&#39; | &#39;</span>) <span style="color:#66d9ef">for</span> x <span style="color:#f92672">in</span> line <span style="color:#66d9ef">if</span> x<span style="color:#f92672">.</span>startswith(line_start)]
-    <span style="color:#66d9ef">if</span> len(lineset) <span style="color:#f92672">==</span> <span style="color:#ae81ff">0</span>:
-        <span style="color:#66d9ef">return</span> 
-    <span style="color:#75715e"># If the same line exists multiple times - place results into an array</span>
-    <span style="color:#66d9ef">if</span> multi <span style="color:#f92672">==</span> True:
-        pulled_vars <span style="color:#f92672">=</span> []
-        <span style="color:#66d9ef">for</span> line <span style="color:#f92672">in</span> lineset:
-            <span style="color:#75715e"># Pull date in from line and append</span>
-            pulled_vars<span style="color:#f92672">.</span>append(pull_line(var_set,line))
-        <span style="color:#66d9ef">return</span> pulled_vars  
-    <span style="color:#66d9ef">else</span>:
-    <span style="color:#75715e"># Else if the line is always unique, output single dictionary</span>
-        line <span style="color:#f92672">=</span> lineset[<span style="color:#ae81ff">0</span>]
-        pulled_vars <span style="color:#f92672">=</span> {}
-        <span style="color:#66d9ef">return</span> pull_line(var_set,line)
-
-<span style="color:#66d9ef">def</span> <span style="color:#a6e22e">get_snp</span>(q):
-    <span style="color:#e6db74">&#34;&#34;&#34; 
-</span><span style="color:#e6db74">    Takes as input an array of snp identifiers and returns 
-</span><span style="color:#e6db74">    a parsed dictionary of their data from Entrez.
-</span><span style="color:#e6db74">    &#34;&#34;&#34;</span>
-    response <span style="color:#f92672">=</span> Entrez<span style="color:#f92672">.</span>efetch(db<span style="color:#f92672">=</span><span style="color:#e6db74">&#39;SNP&#39;</span>, id<span style="color:#f92672">=</span><span style="color:#e6db74">&#39;,&#39;</span><span style="color:#f92672">.</span>join(q), rettype<span style="color:#f92672">=</span><span style="color:#e6db74">&#39;flt&#39;</span>, retmode<span style="color:#f92672">=</span><span style="color:#e6db74">&#39;flt&#39;</span>)<span style="color:#f92672">.</span>read()
-    r <span style="color:#f92672">=</span> {} <span style="color:#75715e"># Return dictionary variable</span>
-    <span style="color:#75715e"># Parse flat file response</span>
-    <span style="color:#66d9ef">for</span> snp_info <span style="color:#f92672">in</span> filter(None,response<span style="color:#f92672">.</span>split(<span style="color:#e6db74">&#39;</span><span style="color:#ae81ff">\n\n</span><span style="color:#e6db74">&#39;</span>)):
-        <span style="color:#66d9ef">print</span> snp_info
-        <span style="color:#75715e"># Parse the First Line. Details of rs flat files available here:</span>
-        <span style="color:#75715e"># ftp://ftp.ncbi.nlm.nih.gov/snp/specs/00readme.txt</span>
-        snp <span style="color:#f92672">=</span> snp_info<span style="color:#f92672">.</span>split(<span style="color:#e6db74">&#39;</span><span style="color:#ae81ff">\n</span><span style="color:#e6db74">&#39;</span>)
-        <span style="color:#75715e"># Parse the &#39;rs&#39; line:</span>
-        rsId <span style="color:#f92672">=</span> snp[<span style="color:#ae81ff">0</span>]<span style="color:#f92672">.</span>split(<span style="color:#e6db74">&#34; | &#34;</span>)[<span style="color:#ae81ff">0</span>]
-        r[rsId] <span style="color:#f92672">=</span> {}
-
-        <span style="color:#75715e"># rs vars</span>
-        rs_vars <span style="color:#f92672">=</span> {<span style="color:#e6db74">&#34;organism&#34;</span>:<span style="color:#ae81ff">1</span>,
-                   <span style="color:#e6db74">&#34;taxId&#34;</span>:<span style="color:#ae81ff">2</span>,
-                   <span style="color:#e6db74">&#34;snpClass&#34;</span>:<span style="color:#ae81ff">3</span>,
-                   <span style="color:#e6db74">&#34;genotype&#34;</span>:<span style="color:#e6db74">&#34;genotype=&#34;</span>,
-                   <span style="color:#e6db74">&#34;rsLinkout&#34;</span>:<span style="color:#e6db74">&#34;submitterlink=&#34;</span>,
-                   <span style="color:#e6db74">&#34;date&#34;</span>:<span style="color:#e6db74">&#34;updated &#34;</span>}
-
-        <span style="color:#75715e"># rs vars</span>
-        ss_vars <span style="color:#f92672">=</span> {<span style="color:#e6db74">&#34;ssId&#34;</span>:<span style="color:#ae81ff">0</span>,
-                   <span style="color:#e6db74">&#34;handle&#34;</span>:<span style="color:#ae81ff">1</span>,
-                   <span style="color:#e6db74">&#34;locSnpId&#34;</span>:<span style="color:#ae81ff">2</span>,
-                   <span style="color:#e6db74">&#34;orient&#34;</span>:<span style="color:#e6db74">&#34;orient=&#34;</span>,
-                   <span style="color:#e6db74">&#34;exemplar&#34;</span>:<span style="color:#e6db74">&#34;ss_pick=&#34;</span>,
-                   }
-
-        <span style="color:#75715e"># SNP line variables:</span>
-        SNP_vars <span style="color:#f92672">=</span> {<span style="color:#e6db74">&#34;observed&#34;</span>:<span style="color:#e6db74">&#34;alleles=&#34;</span>,
-                    <span style="color:#e6db74">&#34;value&#34;</span>:<span style="color:#e6db74">&#34;het=&#34;</span>,
-                    <span style="color:#e6db74">&#34;stdError&#34;</span>:<span style="color:#e6db74">&#34;se(het)=&#34;</span>,
-                    <span style="color:#e6db74">&#34;validated&#34;</span>:<span style="color:#e6db74">&#34;validated=&#34;</span>,
-                    <span style="color:#e6db74">&#34;validProbMin&#34;</span>:<span style="color:#e6db74">&#34;min_prob=&#34;</span>,
-                    <span style="color:#e6db74">&#34;validProbMax&#34;</span>:<span style="color:#e6db74">&#34;max_prob=&#34;</span>,
-                    <span style="color:#e6db74">&#34;validation&#34;</span>:<span style="color:#e6db74">&#34;suspect=&#34;</span>,
-                    <span style="color:#e6db74">&#34;AlleleOrigin&#34;</span>:[<span style="color:#e6db74">&#39;unknown&#39;</span>,
-                                    <span style="color:#e6db74">&#39;germline&#39;</span>,
-                                    <span style="color:#e6db74">&#39;somatic&#39;</span>,
-                                    <span style="color:#e6db74">&#39;inherited&#39;</span>,
-                                    <span style="color:#e6db74">&#39;paternal&#39;</span>,
-                                    <span style="color:#e6db74">&#39;maternal&#39;</span>,
-                                    <span style="color:#e6db74">&#39;de-novo&#39;</span>,
-                                    <span style="color:#e6db74">&#39;bipaternal&#39;</span>,
-                                    <span style="color:#e6db74">&#39;unipaternal&#39;</span>,
-                                    <span style="color:#e6db74">&#39;not-tested&#39;</span>,
-                                    <span style="color:#e6db74">&#39;tested-inconclusive&#39;</span>],
-                    <span style="color:#e6db74">&#34;snpType&#34;</span>:[<span style="color:#e6db74">&#39;notwithdrawn&#39;</span>,
-                               <span style="color:#e6db74">&#39;artifact&#39;</span>,
-                               <span style="color:#e6db74">&#39;gene-duplication&#39;</span>,
-                               <span style="color:#e6db74">&#39;duplicate-submission&#39;</span>,
-                               <span style="color:#e6db74">&#39;notspecified&#39;</span>,
-                               <span style="color:#e6db74">&#39;ambiguous-location;&#39;</span>,
-                               <span style="color:#e6db74">&#39;low-map-quality&#39;</span>]}
-        
-        <span style="color:#75715e"># CLINSIG line variables:</span>
-        CLINSIG_vars <span style="color:#f92672">=</span> {<span style="color:#e6db74">&#34;ClinicalSignificance&#34;</span>:[<span style="color:#e6db74">&#39;probable-pathogenic&#39;</span>,<span style="color:#e6db74">&#39;pathogenic&#39;</span>,<span style="color:#e6db74">&#39;other&#39;</span>]}
-
-        <span style="color:#75715e"># GMAF line variables</span>
-        GMAF_vars <span style="color:#f92672">=</span> {<span style="color:#e6db74">&#34;allele&#34;</span>:<span style="color:#e6db74">&#34;allele=&#34;</span>,
-                     <span style="color:#e6db74">&#34;sampleSize&#34;</span>:<span style="color:#e6db74">&#34;count=&#34;</span>,
-                     <span style="color:#e6db74">&#34;freq&#34;</span>:<span style="color:#e6db74">&#34;MAF=&#34;</span>}
-
-        <span style="color:#75715e"># CTG line variables</span>
-        CTG_vars <span style="color:#f92672">=</span> {<span style="color:#e6db74">&#34;groupLabel&#34;</span>:<span style="color:#e6db74">&#34;assembly=&#34;</span>,
-                    <span style="color:#e6db74">&#34;chromosome&#34;</span>:<span style="color:#e6db74">&#34;chr=&#34;</span>,
-                    <span style="color:#e6db74">&#34;physmapInt&#34;</span>:<span style="color:#e6db74">&#34;chr-pos=&#34;</span>,
-                    <span style="color:#e6db74">&#34;asnFrom&#34;</span>:<span style="color:#e6db74">&#34;ctg-start=&#34;</span>,
-                    <span style="color:#e6db74">&#34;asnTo&#34;</span>:<span style="color:#e6db74">&#34;ctg-end=&#34;</span>,
-                    <span style="color:#e6db74">&#34;loctype&#34;</span>:<span style="color:#e6db74">&#34;loctype=&#34;</span>,
-                    <span style="color:#e6db74">&#34;orient&#34;</span>:<span style="color:#e6db74">&#34;orient=&#34;</span>}
-
-        <span style="color:#75715e"># LOC line variables</span>
-        LOC_vars <span style="color:#f92672">=</span> {<span style="color:#e6db74">&#34;symbol&#34;</span>:<span style="color:#ae81ff">1</span>,
-                    <span style="color:#e6db74">&#34;geneId&#34;</span>:<span style="color:#e6db74">&#34;locus_id=&#34;</span>,
-                    <span style="color:#e6db74">&#34;fxnClass&#34;</span>:<span style="color:#e6db74">&#34;fxn-class=&#34;</span>,
-                    <span style="color:#e6db74">&#34;allele&#34;</span>:<span style="color:#e6db74">&#34;allele=&#34;</span>,
-                    <span style="color:#e6db74">&#34;readingFrame&#34;</span>:<span style="color:#e6db74">&#34;frame=&#34;</span>,
-                    <span style="color:#e6db74">&#34;residue&#34;</span>:<span style="color:#e6db74">&#34;residue=&#34;</span>,
-                    <span style="color:#e6db74">&#34;aaPosition&#34;</span>:<span style="color:#e6db74">&#34;aa_position=&#34;</span>}
-
-        <span style="color:#75715e"># LOC line variables</span>
-        SEQ_vars <span style="color:#f92672">=</span> {<span style="color:#e6db74">&#34;gi&#34;</span>:<span style="color:#ae81ff">1</span>,
-                    <span style="color:#e6db74">&#34;source&#34;</span>:<span style="color:#e6db74">&#34;source-db=&#34;</span>,
-                    <span style="color:#e6db74">&#34;asnFrom&#34;</span>:<span style="color:#e6db74">&#34;seq-pos=&#34;</span>,
-                    <span style="color:#e6db74">&#34;orient&#34;</span>:<span style="color:#e6db74">&#34;orient=&#34;</span>}
-
-        <span style="color:#75715e"># Pull out variable information:</span>
-        r[rsId][<span style="color:#e6db74">&#39;rs&#39;</span>]       <span style="color:#f92672">=</span> pull_vars(rs_vars,<span style="color:#e6db74">&#34;rs&#34;</span>,snp)
-        r[rsId][<span style="color:#e6db74">&#39;ss&#39;</span>]       <span style="color:#f92672">=</span> pull_vars(ss_vars,<span style="color:#e6db74">&#34;ss&#34;</span>,snp,True)
-        r[rsId][<span style="color:#e6db74">&#39;SNP&#39;</span>]      <span style="color:#f92672">=</span> pull_vars(SNP_vars,<span style="color:#e6db74">&#34;SNP&#34;</span>,snp)
-        r[rsId][<span style="color:#e6db74">&#39;CLINSIG&#39;</span>]  <span style="color:#f92672">=</span> pull_vars(CLINSIG_vars,<span style="color:#e6db74">&#34;CLINSIG&#34;</span>,snp)
-        r[rsId][<span style="color:#e6db74">&#39;GMAF&#39;</span>]     <span style="color:#f92672">=</span> pull_vars(GMAF_vars,<span style="color:#e6db74">&#34;GMAF&#34;</span>,snp)
-        r[rsId][<span style="color:#e6db74">&#39;CTG&#39;</span>]      <span style="color:#f92672">=</span> pull_vars(CTG_vars,<span style="color:#e6db74">&#34;CTG&#34;</span>,snp,True)
-        r[rsId][<span style="color:#e6db74">&#39;LOC&#39;</span>]      <span style="color:#f92672">=</span> pull_vars(LOC_vars,<span style="color:#e6db74">&#34;LOC&#34;</span>,snp,True)
-        r[rsId][<span style="color:#e6db74">&#39;SEQ&#39;</span>]      <span style="color:#f92672">=</span> pull_vars(SEQ_vars,<span style="color:#e6db74">&#34;SEQ&#34;</span>,snp,True)
-    <span style="color:#66d9ef">return</span> r
-        
-
-snp <span style="color:#f92672">=</span> get_snp([<span style="color:#e6db74">&#34;12009&#34;</span>])
-<span style="color:#66d9ef">print</span> pp(snp)
-</code></pre></div></div>
+  <div class="lh-copy post-content"><p><a href="http://biopython.org/">Biopython</a> is a great tool for interacting with biological databases. I use it to retrieve records from <a href="http://www.ncbi.nlm.nih.gov/About/tools/restable_mol.html">NCBI’s Entrez databases</a> including PubMed.</p>
+<p>Unfortunately, one notable database Biopython has trouble working with is the <a href="http://www.ncbi.nlm.nih.gov/snp">SNP</a> database. This is due to the <code>Bio.Entrez</code> parser being unable to handle the XML returned from this database. One solution is to use a built-in Python XML parser, but I thought I’d try to come up with an easier solution.</p>
+<p>To solve this problem, I wrote a function for retrieving SNP data and parsing it into an array.</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-python" data-lang="python"><span style="display:flex;"><span><span style="color:#f92672">from</span> pprint <span style="color:#f92672">import</span> pprint <span style="color:#66d9ef">as</span> pp
+</span></span><span style="display:flex;"><span><span style="color:#f92672">from</span> Bio <span style="color:#f92672">import</span> Entrez
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>Entrez<span style="color:#f92672">.</span>email <span style="color:#f92672">=</span> <span style="color:#e6db74">&#34;YOUR@EMAIL.HERE&#34;</span>
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">def</span> <span style="color:#a6e22e">pull_line</span>(var_set, line):
+</span></span><span style="display:flex;"><span>    <span style="color:#e6db74">&#34;&#34;&#34;
+</span></span></span><span style="display:flex;"><span><span style="color:#e6db74">    This function parses data from lines in one of three ways:
+</span></span></span><span style="display:flex;"><span><span style="color:#e6db74">    1.) Pulls variables out of a particular line when defined as &#34;variablename=[value]&#34; - uses a string to find the variable.
+</span></span></span><span style="display:flex;"><span><span style="color:#e6db74">    2.) Pulls variables based on a set position within a line [splits the line by &#39;|&#39;]
+</span></span></span><span style="display:flex;"><span><span style="color:#e6db74">    3.) Defines variables that can be identified based on a limited possible set of values - [categorical variable, specified using an array]
+</span></span></span><span style="display:flex;"><span><span style="color:#e6db74">    &#34;&#34;&#34;</span>
+</span></span><span style="display:flex;"><span>    line_set <span style="color:#f92672">=</span> {}
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">for</span> k,v <span style="color:#f92672">in</span> var_set<span style="color:#f92672">.</span>items():
+</span></span><span style="display:flex;"><span>        <span style="color:#66d9ef">if</span> type(v) <span style="color:#f92672">==</span> str:
+</span></span><span style="display:flex;"><span>            <span style="color:#66d9ef">try</span>:
+</span></span><span style="display:flex;"><span>                line_set[k] <span style="color:#f92672">=</span> [x <span style="color:#66d9ef">for</span> x <span style="color:#f92672">in</span> line <span style="color:#66d9ef">if</span> x<span style="color:#f92672">.</span>startswith(v)][<span style="color:#ae81ff">0</span>]<span style="color:#f92672">.</span>replace(v,<span style="color:#e6db74">&#39;&#39;</span>)
+</span></span><span style="display:flex;"><span>            <span style="color:#66d9ef">except</span>:
+</span></span><span style="display:flex;"><span>                <span style="color:#66d9ef">pass</span>
+</span></span><span style="display:flex;"><span>        <span style="color:#66d9ef">elif</span> type(v) <span style="color:#f92672">==</span> int:
+</span></span><span style="display:flex;"><span>            <span style="color:#66d9ef">try</span>:
+</span></span><span style="display:flex;"><span>                line_set[k] <span style="color:#f92672">=</span> line[v]
+</span></span><span style="display:flex;"><span>            <span style="color:#66d9ef">except</span>:
+</span></span><span style="display:flex;"><span>                <span style="color:#66d9ef">pass</span>
+</span></span><span style="display:flex;"><span>        <span style="color:#66d9ef">else</span>:
+</span></span><span style="display:flex;"><span>            <span style="color:#66d9ef">try</span>:
+</span></span><span style="display:flex;"><span>                line_set[k] <span style="color:#f92672">=</span> [x <span style="color:#66d9ef">for</span> x <span style="color:#f92672">in</span> line <span style="color:#66d9ef">if</span> x <span style="color:#f92672">in</span> v][<span style="color:#ae81ff">0</span>]
+</span></span><span style="display:flex;"><span>            <span style="color:#66d9ef">except</span>:
+</span></span><span style="display:flex;"><span>                <span style="color:#66d9ef">pass</span>
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">return</span> line_set
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">def</span> <span style="color:#a6e22e">pull_vars</span>(var_set,line_start,line,multi<span style="color:#f92672">=</span><span style="color:#66d9ef">False</span>):
+</span></span><span style="display:flex;"><span>    <span style="color:#e6db74">&#34;&#34;&#34;
+</span></span></span><span style="display:flex;"><span><span style="color:#e6db74">    Delegates and compiles data from entrez flat files dependent on whether
+</span></span></span><span style="display:flex;"><span><span style="color:#e6db74">    the type of data trying to be pulled is contained in unique vs. non-unique lines.
+</span></span></span><span style="display:flex;"><span><span style="color:#e6db74">    For example - the first line of the flat file is always something like this:
+</span></span></span><span style="display:flex;"><span><span style="color:#e6db74">    rs12009 | Homo Sapiens | 9606 | etc.
+</span></span></span><span style="display:flex;"><span><span style="color:#e6db74">    This line is unique (refers to RefSnp identifier)- and only occurs once in each flat file. On the other hand, lines
+</span></span></span><span style="display:flex;"><span><span style="color:#e6db74">    beginning with &#34;ss[number]&#34; refer to &#39;submitted snp&#39; numbers and can appear multiple times.
+</span></span></span><span style="display:flex;"><span><span style="color:#e6db74">    &#34;&#34;&#34;</span>
+</span></span><span style="display:flex;"><span>    lineset <span style="color:#f92672">=</span> [x<span style="color:#f92672">.</span>split(<span style="color:#e6db74">&#39; | &#39;</span>) <span style="color:#66d9ef">for</span> x <span style="color:#f92672">in</span> line <span style="color:#66d9ef">if</span> x<span style="color:#f92672">.</span>startswith(line_start)]
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">if</span> len(lineset) <span style="color:#f92672">==</span> <span style="color:#ae81ff">0</span>:
+</span></span><span style="display:flex;"><span>        <span style="color:#66d9ef">return</span> 
+</span></span><span style="display:flex;"><span>    <span style="color:#75715e"># If the same line exists multiple times - place results into an array</span>
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">if</span> multi <span style="color:#f92672">==</span> <span style="color:#66d9ef">True</span>:
+</span></span><span style="display:flex;"><span>        pulled_vars <span style="color:#f92672">=</span> []
+</span></span><span style="display:flex;"><span>        <span style="color:#66d9ef">for</span> line <span style="color:#f92672">in</span> lineset:
+</span></span><span style="display:flex;"><span>            <span style="color:#75715e"># Pull date in from line and append</span>
+</span></span><span style="display:flex;"><span>            pulled_vars<span style="color:#f92672">.</span>append(pull_line(var_set,line))
+</span></span><span style="display:flex;"><span>        <span style="color:#66d9ef">return</span> pulled_vars  
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">else</span>:
+</span></span><span style="display:flex;"><span>    <span style="color:#75715e"># Else if the line is always unique, output single dictionary</span>
+</span></span><span style="display:flex;"><span>        line <span style="color:#f92672">=</span> lineset[<span style="color:#ae81ff">0</span>]
+</span></span><span style="display:flex;"><span>        pulled_vars <span style="color:#f92672">=</span> {}
+</span></span><span style="display:flex;"><span>        <span style="color:#66d9ef">return</span> pull_line(var_set,line)
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">def</span> <span style="color:#a6e22e">get_snp</span>(q):
+</span></span><span style="display:flex;"><span>    <span style="color:#e6db74">&#34;&#34;&#34; 
+</span></span></span><span style="display:flex;"><span><span style="color:#e6db74">    Takes as input an array of snp identifiers and returns 
+</span></span></span><span style="display:flex;"><span><span style="color:#e6db74">    a parsed dictionary of their data from Entrez.
+</span></span></span><span style="display:flex;"><span><span style="color:#e6db74">    &#34;&#34;&#34;</span>
+</span></span><span style="display:flex;"><span>    response <span style="color:#f92672">=</span> Entrez<span style="color:#f92672">.</span>efetch(db<span style="color:#f92672">=</span><span style="color:#e6db74">&#39;SNP&#39;</span>, id<span style="color:#f92672">=</span><span style="color:#e6db74">&#39;,&#39;</span><span style="color:#f92672">.</span>join(q), rettype<span style="color:#f92672">=</span><span style="color:#e6db74">&#39;flt&#39;</span>, retmode<span style="color:#f92672">=</span><span style="color:#e6db74">&#39;flt&#39;</span>)<span style="color:#f92672">.</span>read()
+</span></span><span style="display:flex;"><span>    r <span style="color:#f92672">=</span> {} <span style="color:#75715e"># Return dictionary variable</span>
+</span></span><span style="display:flex;"><span>    <span style="color:#75715e"># Parse flat file response</span>
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">for</span> snp_info <span style="color:#f92672">in</span> filter(<span style="color:#66d9ef">None</span>,response<span style="color:#f92672">.</span>split(<span style="color:#e6db74">&#39;</span><span style="color:#ae81ff">\n\n</span><span style="color:#e6db74">&#39;</span>)):
+</span></span><span style="display:flex;"><span>        print snp_info
+</span></span><span style="display:flex;"><span>        <span style="color:#75715e"># Parse the First Line. Details of rs flat files available here:</span>
+</span></span><span style="display:flex;"><span>        <span style="color:#75715e"># ftp://ftp.ncbi.nlm.nih.gov/snp/specs/00readme.txt</span>
+</span></span><span style="display:flex;"><span>        snp <span style="color:#f92672">=</span> snp_info<span style="color:#f92672">.</span>split(<span style="color:#e6db74">&#39;</span><span style="color:#ae81ff">\n</span><span style="color:#e6db74">&#39;</span>)
+</span></span><span style="display:flex;"><span>        <span style="color:#75715e"># Parse the &#39;rs&#39; line:</span>
+</span></span><span style="display:flex;"><span>        rsId <span style="color:#f92672">=</span> snp[<span style="color:#ae81ff">0</span>]<span style="color:#f92672">.</span>split(<span style="color:#e6db74">&#34; | &#34;</span>)[<span style="color:#ae81ff">0</span>]
+</span></span><span style="display:flex;"><span>        r[rsId] <span style="color:#f92672">=</span> {}
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>        <span style="color:#75715e"># rs vars</span>
+</span></span><span style="display:flex;"><span>        rs_vars <span style="color:#f92672">=</span> {<span style="color:#e6db74">&#34;organism&#34;</span>:<span style="color:#ae81ff">1</span>,
+</span></span><span style="display:flex;"><span>                   <span style="color:#e6db74">&#34;taxId&#34;</span>:<span style="color:#ae81ff">2</span>,
+</span></span><span style="display:flex;"><span>                   <span style="color:#e6db74">&#34;snpClass&#34;</span>:<span style="color:#ae81ff">3</span>,
+</span></span><span style="display:flex;"><span>                   <span style="color:#e6db74">&#34;genotype&#34;</span>:<span style="color:#e6db74">&#34;genotype=&#34;</span>,
+</span></span><span style="display:flex;"><span>                   <span style="color:#e6db74">&#34;rsLinkout&#34;</span>:<span style="color:#e6db74">&#34;submitterlink=&#34;</span>,
+</span></span><span style="display:flex;"><span>                   <span style="color:#e6db74">&#34;date&#34;</span>:<span style="color:#e6db74">&#34;updated &#34;</span>}
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>        <span style="color:#75715e"># rs vars</span>
+</span></span><span style="display:flex;"><span>        ss_vars <span style="color:#f92672">=</span> {<span style="color:#e6db74">&#34;ssId&#34;</span>:<span style="color:#ae81ff">0</span>,
+</span></span><span style="display:flex;"><span>                   <span style="color:#e6db74">&#34;handle&#34;</span>:<span style="color:#ae81ff">1</span>,
+</span></span><span style="display:flex;"><span>                   <span style="color:#e6db74">&#34;locSnpId&#34;</span>:<span style="color:#ae81ff">2</span>,
+</span></span><span style="display:flex;"><span>                   <span style="color:#e6db74">&#34;orient&#34;</span>:<span style="color:#e6db74">&#34;orient=&#34;</span>,
+</span></span><span style="display:flex;"><span>                   <span style="color:#e6db74">&#34;exemplar&#34;</span>:<span style="color:#e6db74">&#34;ss_pick=&#34;</span>,
+</span></span><span style="display:flex;"><span>                   }
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>        <span style="color:#75715e"># SNP line variables:</span>
+</span></span><span style="display:flex;"><span>        SNP_vars <span style="color:#f92672">=</span> {<span style="color:#e6db74">&#34;observed&#34;</span>:<span style="color:#e6db74">&#34;alleles=&#34;</span>,
+</span></span><span style="display:flex;"><span>                    <span style="color:#e6db74">&#34;value&#34;</span>:<span style="color:#e6db74">&#34;het=&#34;</span>,
+</span></span><span style="display:flex;"><span>                    <span style="color:#e6db74">&#34;stdError&#34;</span>:<span style="color:#e6db74">&#34;se(het)=&#34;</span>,
+</span></span><span style="display:flex;"><span>                    <span style="color:#e6db74">&#34;validated&#34;</span>:<span style="color:#e6db74">&#34;validated=&#34;</span>,
+</span></span><span style="display:flex;"><span>                    <span style="color:#e6db74">&#34;validProbMin&#34;</span>:<span style="color:#e6db74">&#34;min_prob=&#34;</span>,
+</span></span><span style="display:flex;"><span>                    <span style="color:#e6db74">&#34;validProbMax&#34;</span>:<span style="color:#e6db74">&#34;max_prob=&#34;</span>,
+</span></span><span style="display:flex;"><span>                    <span style="color:#e6db74">&#34;validation&#34;</span>:<span style="color:#e6db74">&#34;suspect=&#34;</span>,
+</span></span><span style="display:flex;"><span>                    <span style="color:#e6db74">&#34;AlleleOrigin&#34;</span>:[<span style="color:#e6db74">&#39;unknown&#39;</span>,
+</span></span><span style="display:flex;"><span>                                    <span style="color:#e6db74">&#39;germline&#39;</span>,
+</span></span><span style="display:flex;"><span>                                    <span style="color:#e6db74">&#39;somatic&#39;</span>,
+</span></span><span style="display:flex;"><span>                                    <span style="color:#e6db74">&#39;inherited&#39;</span>,
+</span></span><span style="display:flex;"><span>                                    <span style="color:#e6db74">&#39;paternal&#39;</span>,
+</span></span><span style="display:flex;"><span>                                    <span style="color:#e6db74">&#39;maternal&#39;</span>,
+</span></span><span style="display:flex;"><span>                                    <span style="color:#e6db74">&#39;de-novo&#39;</span>,
+</span></span><span style="display:flex;"><span>                                    <span style="color:#e6db74">&#39;bipaternal&#39;</span>,
+</span></span><span style="display:flex;"><span>                                    <span style="color:#e6db74">&#39;unipaternal&#39;</span>,
+</span></span><span style="display:flex;"><span>                                    <span style="color:#e6db74">&#39;not-tested&#39;</span>,
+</span></span><span style="display:flex;"><span>                                    <span style="color:#e6db74">&#39;tested-inconclusive&#39;</span>],
+</span></span><span style="display:flex;"><span>                    <span style="color:#e6db74">&#34;snpType&#34;</span>:[<span style="color:#e6db74">&#39;notwithdrawn&#39;</span>,
+</span></span><span style="display:flex;"><span>                               <span style="color:#e6db74">&#39;artifact&#39;</span>,
+</span></span><span style="display:flex;"><span>                               <span style="color:#e6db74">&#39;gene-duplication&#39;</span>,
+</span></span><span style="display:flex;"><span>                               <span style="color:#e6db74">&#39;duplicate-submission&#39;</span>,
+</span></span><span style="display:flex;"><span>                               <span style="color:#e6db74">&#39;notspecified&#39;</span>,
+</span></span><span style="display:flex;"><span>                               <span style="color:#e6db74">&#39;ambiguous-location;&#39;</span>,
+</span></span><span style="display:flex;"><span>                               <span style="color:#e6db74">&#39;low-map-quality&#39;</span>]}
+</span></span><span style="display:flex;"><span>        
+</span></span><span style="display:flex;"><span>        <span style="color:#75715e"># CLINSIG line variables:</span>
+</span></span><span style="display:flex;"><span>        CLINSIG_vars <span style="color:#f92672">=</span> {<span style="color:#e6db74">&#34;ClinicalSignificance&#34;</span>:[<span style="color:#e6db74">&#39;probable-pathogenic&#39;</span>,<span style="color:#e6db74">&#39;pathogenic&#39;</span>,<span style="color:#e6db74">&#39;other&#39;</span>]}
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>        <span style="color:#75715e"># GMAF line variables</span>
+</span></span><span style="display:flex;"><span>        GMAF_vars <span style="color:#f92672">=</span> {<span style="color:#e6db74">&#34;allele&#34;</span>:<span style="color:#e6db74">&#34;allele=&#34;</span>,
+</span></span><span style="display:flex;"><span>                     <span style="color:#e6db74">&#34;sampleSize&#34;</span>:<span style="color:#e6db74">&#34;count=&#34;</span>,
+</span></span><span style="display:flex;"><span>                     <span style="color:#e6db74">&#34;freq&#34;</span>:<span style="color:#e6db74">&#34;MAF=&#34;</span>}
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>        <span style="color:#75715e"># CTG line variables</span>
+</span></span><span style="display:flex;"><span>        CTG_vars <span style="color:#f92672">=</span> {<span style="color:#e6db74">&#34;groupLabel&#34;</span>:<span style="color:#e6db74">&#34;assembly=&#34;</span>,
+</span></span><span style="display:flex;"><span>                    <span style="color:#e6db74">&#34;chromosome&#34;</span>:<span style="color:#e6db74">&#34;chr=&#34;</span>,
+</span></span><span style="display:flex;"><span>                    <span style="color:#e6db74">&#34;physmapInt&#34;</span>:<span style="color:#e6db74">&#34;chr-pos=&#34;</span>,
+</span></span><span style="display:flex;"><span>                    <span style="color:#e6db74">&#34;asnFrom&#34;</span>:<span style="color:#e6db74">&#34;ctg-start=&#34;</span>,
+</span></span><span style="display:flex;"><span>                    <span style="color:#e6db74">&#34;asnTo&#34;</span>:<span style="color:#e6db74">&#34;ctg-end=&#34;</span>,
+</span></span><span style="display:flex;"><span>                    <span style="color:#e6db74">&#34;loctype&#34;</span>:<span style="color:#e6db74">&#34;loctype=&#34;</span>,
+</span></span><span style="display:flex;"><span>                    <span style="color:#e6db74">&#34;orient&#34;</span>:<span style="color:#e6db74">&#34;orient=&#34;</span>}
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>        <span style="color:#75715e"># LOC line variables</span>
+</span></span><span style="display:flex;"><span>        LOC_vars <span style="color:#f92672">=</span> {<span style="color:#e6db74">&#34;symbol&#34;</span>:<span style="color:#ae81ff">1</span>,
+</span></span><span style="display:flex;"><span>                    <span style="color:#e6db74">&#34;geneId&#34;</span>:<span style="color:#e6db74">&#34;locus_id=&#34;</span>,
+</span></span><span style="display:flex;"><span>                    <span style="color:#e6db74">&#34;fxnClass&#34;</span>:<span style="color:#e6db74">&#34;fxn-class=&#34;</span>,
+</span></span><span style="display:flex;"><span>                    <span style="color:#e6db74">&#34;allele&#34;</span>:<span style="color:#e6db74">&#34;allele=&#34;</span>,
+</span></span><span style="display:flex;"><span>                    <span style="color:#e6db74">&#34;readingFrame&#34;</span>:<span style="color:#e6db74">&#34;frame=&#34;</span>,
+</span></span><span style="display:flex;"><span>                    <span style="color:#e6db74">&#34;residue&#34;</span>:<span style="color:#e6db74">&#34;residue=&#34;</span>,
+</span></span><span style="display:flex;"><span>                    <span style="color:#e6db74">&#34;aaPosition&#34;</span>:<span style="color:#e6db74">&#34;aa_position=&#34;</span>}
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>        <span style="color:#75715e"># LOC line variables</span>
+</span></span><span style="display:flex;"><span>        SEQ_vars <span style="color:#f92672">=</span> {<span style="color:#e6db74">&#34;gi&#34;</span>:<span style="color:#ae81ff">1</span>,
+</span></span><span style="display:flex;"><span>                    <span style="color:#e6db74">&#34;source&#34;</span>:<span style="color:#e6db74">&#34;source-db=&#34;</span>,
+</span></span><span style="display:flex;"><span>                    <span style="color:#e6db74">&#34;asnFrom&#34;</span>:<span style="color:#e6db74">&#34;seq-pos=&#34;</span>,
+</span></span><span style="display:flex;"><span>                    <span style="color:#e6db74">&#34;orient&#34;</span>:<span style="color:#e6db74">&#34;orient=&#34;</span>}
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>        <span style="color:#75715e"># Pull out variable information:</span>
+</span></span><span style="display:flex;"><span>        r[rsId][<span style="color:#e6db74">&#39;rs&#39;</span>]       <span style="color:#f92672">=</span> pull_vars(rs_vars,<span style="color:#e6db74">&#34;rs&#34;</span>,snp)
+</span></span><span style="display:flex;"><span>        r[rsId][<span style="color:#e6db74">&#39;ss&#39;</span>]       <span style="color:#f92672">=</span> pull_vars(ss_vars,<span style="color:#e6db74">&#34;ss&#34;</span>,snp,<span style="color:#66d9ef">True</span>)
+</span></span><span style="display:flex;"><span>        r[rsId][<span style="color:#e6db74">&#39;SNP&#39;</span>]      <span style="color:#f92672">=</span> pull_vars(SNP_vars,<span style="color:#e6db74">&#34;SNP&#34;</span>,snp)
+</span></span><span style="display:flex;"><span>        r[rsId][<span style="color:#e6db74">&#39;CLINSIG&#39;</span>]  <span style="color:#f92672">=</span> pull_vars(CLINSIG_vars,<span style="color:#e6db74">&#34;CLINSIG&#34;</span>,snp)
+</span></span><span style="display:flex;"><span>        r[rsId][<span style="color:#e6db74">&#39;GMAF&#39;</span>]     <span style="color:#f92672">=</span> pull_vars(GMAF_vars,<span style="color:#e6db74">&#34;GMAF&#34;</span>,snp)
+</span></span><span style="display:flex;"><span>        r[rsId][<span style="color:#e6db74">&#39;CTG&#39;</span>]      <span style="color:#f92672">=</span> pull_vars(CTG_vars,<span style="color:#e6db74">&#34;CTG&#34;</span>,snp,<span style="color:#66d9ef">True</span>)
+</span></span><span style="display:flex;"><span>        r[rsId][<span style="color:#e6db74">&#39;LOC&#39;</span>]      <span style="color:#f92672">=</span> pull_vars(LOC_vars,<span style="color:#e6db74">&#34;LOC&#34;</span>,snp,<span style="color:#66d9ef">True</span>)
+</span></span><span style="display:flex;"><span>        r[rsId][<span style="color:#e6db74">&#39;SEQ&#39;</span>]      <span style="color:#f92672">=</span> pull_vars(SEQ_vars,<span style="color:#e6db74">&#34;SEQ&#34;</span>,snp,<span style="color:#66d9ef">True</span>)
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">return</span> r
+</span></span><span style="display:flex;"><span>        
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>snp <span style="color:#f92672">=</span> get_snp([<span style="color:#e6db74">&#34;12009&#34;</span>])
+</span></span><span style="display:flex;"><span>print pp(snp)
+</span></span></code></pre></div></div>
   
         <div id='comments'></div>
   
@@ -282,7 +285,7 @@ snp <span style="color:#f92672">=</span> get_snp([<span style="color:#e6db74">&#
 
   <div class='cb'></div>
 <footer class="content-width mt3 mb4 f6 center ph3 gray tc tl-l">
-    <a href="http://creativecommons.org/licenses/by/3.0/deed.en_US" class='cc'>CC</a>
+    <a href="https://creativecommons.org/licenses/by-sa/4.0/" class='cc' title="Creative Commons Attribution-ShareAlike 4.0 International License">CC</a>
     <br /><br />
 </footer>
   
@@ -329,7 +332,7 @@ function topFunction() {
 
 
 
-  <script src='https://www.danielecook.com/js/instantclick.js' integrity="" data-no-instant></script>
+  <script src='/js/instantclick.bef6d6fc548b159f3ba2e041e0573beee74ec149a61f0dc5ba22239f80a6830d.js' integrity="sha256-vvbW/FSLFZ87ouBB4Fc77udOwUmmHw3FuiIjn4Cmgw0=" data-no-instant></script>
     <script data-no-instant>
 
     function utterances(index) {
@@ -350,20 +353,6 @@ function topFunction() {
         utterances(location.pathname + location.search)
     });
 
-
-    (function (i, s, o, g, r, a, m) {
-        i['GoogleAnalyticsObject'] = r; i[r] = i[r] || function () {
-            (i[r].q = i[r].q || []).push(arguments)
-        }, i[r].l = 1 * new Date(); a = s.createElement(o),
-            m = s.getElementsByTagName(o)[0]; a.async = 1; a.src = g; m.parentNode.insertBefore(a, m)
-        })(window, document, 'script', 'https://www.google-analytics.com/analytics.js', 'ga');
-
-        ga('create', 'UA-39176354-1', 'auto');
-
-        InstantClick.on('change', function() {
-            ga('send', 'pageview', location.pathname + location.search);
-      });
-       
 
     InstantClick.init();
     </script>

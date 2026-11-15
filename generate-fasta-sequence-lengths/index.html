@@ -9,9 +9,49 @@
   <meta content='Generate fasta sequence lengths - Daniel E. Cook' property='og:title' />
 
 
-<meta property="og:description" content="This one liner:
-cat file.fa | awk &#39;$0 ~ &#34;&gt;&#34; {if (NR &gt; 1) {print c;} c=0;printf substr($0,2,100) &#34;\t&#34;; } $0 !~ &#34;&gt;&#34; {c&#43;=length($0);} END { print c; }&#39; Takes a fasta file as input:
-&gt;EF491733 tcagattcaaacaccgacgacgatgacgtggcaaagtctcgacgtgtgcg caattcgtgtatgtgtccagcaggacctcccggagaacgcggaccagtag gaccaccaggtctacggggatcgccaggatggcct &gt;EF491734 tcacagggaatgaaggcactgttcgacttgatcgctttgagaccaagacc cgtggcaattctcggagggcaatgcactgaagtgaacgagccaatagcga tggcgctcaagtattggcaaatcgtgcaattatcctatgcggagacacat gccaa &gt;EF491735 gtcttgcatgacccaaaaggctcctgctcttctgtttcttcttccaatac atccttctaaccagttggaagggttgacgtatcaagacttcctgcatcaa aacttcttgaatttgccttcatttgtcgcaattgtgcagc &gt;EF491736 taaatggaaggaatcacttggcgctgaagaatttgctctccgcacagctt aatcagactggaactccaatggttaatccaatgatggctttacaacaaca agcggccgcagtaaacctgattcccaacacaccaatttacccaccc &gt;EF491737 actctcgcaatcgtctctccccaaatgatgttaacatcactagaaatgac aaccgaacatatagcccagtcactcctcgtatcacaacaagtgagcggac agtaacaccggaacagcggtcgccgggtcgaaaagcgttcgaaaccattc &gt;EF491738 tccctcgttcattcacaacaaaggaaaagcaaactatgggccattcattg ttgaaattatgaactatcatcagtattctgcaatgacaagtcatatggtc aaagtaatgaaacggccccaccaggttccgccaatgaaggtcgaccctga gg &gt;EF491739 tccttccaactgttgccaactttccaactacaagacacactgaaccagaa actacgcggagacctctgtcgccttcaaaaatgacaccttctcttccttc tcctaccaccaccactttgcctgttttctttttgtcacaaatcactgacg gcgatgaatcagaagatgaa Outputs sequence name and length:" />
+<meta property="og:description" content="This one-liner:
+cat file.fa | awk &#39;$0 ~ &#34;&gt;&#34; {if (NR &gt; 1) {print c;} c=0;printf substr($0,2,100) &#34;\t&#34;; } $0 !~ &#34;&gt;&#34; {c&#43;=length($0);} END { print c; }&#39;
+Takes a fasta file as input:
+&gt;EF491733
+tcagattcaaacaccgacgacgatgacgtggcaaagtctcgacgtgtgcg
+caattcgtgtatgtgtccagcaggacctcccggagaacgcggaccagtag
+gaccaccaggtctacggggatcgccaggatggcct
+&gt;EF491734
+tcacagggaatgaaggcactgttcgacttgatcgctttgagaccaagacc
+cgtggcaattctcggagggcaatgcactgaagtgaacgagccaatagcga
+tggcgctcaagtattggcaaatcgtgcaattatcctatgcggagacacat
+gccaa
+&gt;EF491735
+gtcttgcatgacccaaaaggctcctgctcttctgtttcttcttccaatac
+atccttctaaccagttggaagggttgacgtatcaagacttcctgcatcaa
+aacttcttgaatttgccttcatttgtcgcaattgtgcagc
+&gt;EF491736
+taaatggaaggaatcacttggcgctgaagaatttgctctccgcacagctt
+aatcagactggaactccaatggttaatccaatgatggctttacaacaaca
+agcggccgcagtaaacctgattcccaacacaccaatttacccaccc
+&gt;EF491737
+actctcgcaatcgtctctccccaaatgatgttaacatcactagaaatgac
+aaccgaacatatagcccagtcactcctcgtatcacaacaagtgagcggac
+agtaacaccggaacagcggtcgccgggtcgaaaagcgttcgaaaccattc
+&gt;EF491738
+tccctcgttcattcacaacaaaggaaaagcaaactatgggccattcattg
+ttgaaattatgaactatcatcagtattctgcaatgacaagtcatatggtc
+aaagtaatgaaacggccccaccaggttccgccaatgaaggtcgaccctga
+gg
+&gt;EF491739
+tccttccaactgttgccaactttccaactacaagacacactgaaccagaa
+actacgcggagacctctgtcgccttcaaaaatgacaccttctcttccttc
+tcctaccaccaccactttgcctgttttctttttgtcacaaatcactgacg
+gcgatgaatcagaagatgaa
+Outputs sequence name and length:
+EF491733    135
+EF491734    155
+EF491735    140
+EF491736    146
+EF491737    150
+EF491738    152
+EF491739    170
+I made this today when I needed a way to generate sequence lengths required for some ChIP-Seq analysis." />
 <meta property="og:type" content="article" />
 <meta property="og:url" content="https://www.danielecook.com/generate-fasta-sequence-lengths/" />
 
@@ -20,14 +60,18 @@ cat file.fa | awk &#39;$0 ~ &#34;&gt;&#34; {if (NR &gt; 1) {print c;} c=0;printf
 
 <meta property="article:modified_time" content="2014-08-13T00:00:00&#43;00:00"/>
 
+<meta property="og:site_name" content="Daniel E. Cook" />
 
 
 
 
+<meta property="article:section" content="posts" />
+
+  <meta property="article:tag" content="FASTA" />
+  <meta property="article:tag" content="gist" />
 
 
-
-<meta name="generator" content="Hugo 0.69.1" />
+<meta name="generator" content="Hugo 0.170.0">
 
 <style type="text/css">/*https://coolors.co/afd5aa-f0f2ef-a69f98-3d3d3d-8c6057*/
 :root {
@@ -39,8 +83,8 @@ cat file.fa | awk &#39;$0 ~ &#34;&gt;&#34; {if (NR &gt; 1) {print c;} c=0;printf
   --background-color: #fff;
   --max-width: 850px;
 }</style>
-<link href='https://www.danielecook.com/css/tachyons.min.min.css' integrity="" rel="stylesheet" media="screen">
-<link href='https://www.danielecook.com/css/styles.min.css' integrity="" rel="stylesheet" media="screen">
+<link href='/css/tachyons.min.min.26bdac78ece02d33477c6e15098a92672062ca8c56e81dea8452cc0b5ea4c900.css' integrity="sha256-Jr2seOzgLTNHfG4VCYqSZyBiyoxW6B3qhFLMC16kyQA=" rel="stylesheet" media="screen">
+<link href='/css/styles.min.6f8a297dd167fd2f3a27bc7383f9a84d2da2303f66193ba841ceb6c5d6b3b315.css' integrity="sha256-b4opfdFn/S86J7xzg/moTS2iMD9mGTuoQc62xdazsxU=" rel="stylesheet" media="screen">
 
 
 <link rel="icon" 
@@ -87,49 +131,49 @@ type="image/x-icon"/>
     
   </p>
   
-  <div class="lh-copy post-content"><p><strong>This one liner:</strong></p>
-<div class="highlight"><pre style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4"><code class="language-bash" data-lang="bash">cat file.fa | awk <span style="color:#e6db74">&#39;$0 ~ &#34;&gt;&#34; {if (NR &gt; 1) {print c;} c=0;printf substr($0,2,100) &#34;\t&#34;; } $0 !~ &#34;&gt;&#34; {c+=length($0);} END { print c; }&#39;</span>
-</code></pre></div><p><strong>Takes a fasta file as input:</strong></p>
-<div class="highlight"><pre style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4"><code class="language-fallback" data-lang="fallback">&gt;EF491733
-tcagattcaaacaccgacgacgatgacgtggcaaagtctcgacgtgtgcg
-caattcgtgtatgtgtccagcaggacctcccggagaacgcggaccagtag
-gaccaccaggtctacggggatcgccaggatggcct
-&gt;EF491734
-tcacagggaatgaaggcactgttcgacttgatcgctttgagaccaagacc
-cgtggcaattctcggagggcaatgcactgaagtgaacgagccaatagcga
-tggcgctcaagtattggcaaatcgtgcaattatcctatgcggagacacat
-gccaa
-&gt;EF491735
-gtcttgcatgacccaaaaggctcctgctcttctgtttcttcttccaatac
-atccttctaaccagttggaagggttgacgtatcaagacttcctgcatcaa
-aacttcttgaatttgccttcatttgtcgcaattgtgcagc
-&gt;EF491736
-taaatggaaggaatcacttggcgctgaagaatttgctctccgcacagctt
-aatcagactggaactccaatggttaatccaatgatggctttacaacaaca
-agcggccgcagtaaacctgattcccaacacaccaatttacccaccc
-&gt;EF491737
-actctcgcaatcgtctctccccaaatgatgttaacatcactagaaatgac
-aaccgaacatatagcccagtcactcctcgtatcacaacaagtgagcggac
-agtaacaccggaacagcggtcgccgggtcgaaaagcgttcgaaaccattc
-&gt;EF491738
-tccctcgttcattcacaacaaaggaaaagcaaactatgggccattcattg
-ttgaaattatgaactatcatcagtattctgcaatgacaagtcatatggtc
-aaagtaatgaaacggccccaccaggttccgccaatgaaggtcgaccctga
-gg
-&gt;EF491739
-tccttccaactgttgccaactttccaactacaagacacactgaaccagaa
-actacgcggagacctctgtcgccttcaaaaatgacaccttctcttccttc
-tcctaccaccaccactttgcctgttttctttttgtcacaaatcactgacg
-gcgatgaatcagaagatgaa
-</code></pre></div><p><strong>Outputs sequence name and length:</strong></p>
-<div class="highlight"><pre style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4"><code class="language-fallback" data-lang="fallback">EF491733    135
-EF491734    155
-EF491735    140
-EF491736    146
-EF491737    150
-EF491738    152
-EF491739    170
-</code></pre></div><p>I made this today when I needed a way to generate sequence lengths required for some ChIP-Seq analysis.</p>
+  <div class="lh-copy post-content"><p><strong>This one-liner:</strong></p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-bash" data-lang="bash"><span style="display:flex;"><span>cat file.fa | awk <span style="color:#e6db74">&#39;$0 ~ &#34;&gt;&#34; {if (NR &gt; 1) {print c;} c=0;printf substr($0,2,100) &#34;\t&#34;; } $0 !~ &#34;&gt;&#34; {c+=length($0);} END { print c; }&#39;</span>
+</span></span></code></pre></div><p><strong>Takes a fasta file as input:</strong></p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-fallback" data-lang="fallback"><span style="display:flex;"><span>&gt;EF491733
+</span></span><span style="display:flex;"><span>tcagattcaaacaccgacgacgatgacgtggcaaagtctcgacgtgtgcg
+</span></span><span style="display:flex;"><span>caattcgtgtatgtgtccagcaggacctcccggagaacgcggaccagtag
+</span></span><span style="display:flex;"><span>gaccaccaggtctacggggatcgccaggatggcct
+</span></span><span style="display:flex;"><span>&gt;EF491734
+</span></span><span style="display:flex;"><span>tcacagggaatgaaggcactgttcgacttgatcgctttgagaccaagacc
+</span></span><span style="display:flex;"><span>cgtggcaattctcggagggcaatgcactgaagtgaacgagccaatagcga
+</span></span><span style="display:flex;"><span>tggcgctcaagtattggcaaatcgtgcaattatcctatgcggagacacat
+</span></span><span style="display:flex;"><span>gccaa
+</span></span><span style="display:flex;"><span>&gt;EF491735
+</span></span><span style="display:flex;"><span>gtcttgcatgacccaaaaggctcctgctcttctgtttcttcttccaatac
+</span></span><span style="display:flex;"><span>atccttctaaccagttggaagggttgacgtatcaagacttcctgcatcaa
+</span></span><span style="display:flex;"><span>aacttcttgaatttgccttcatttgtcgcaattgtgcagc
+</span></span><span style="display:flex;"><span>&gt;EF491736
+</span></span><span style="display:flex;"><span>taaatggaaggaatcacttggcgctgaagaatttgctctccgcacagctt
+</span></span><span style="display:flex;"><span>aatcagactggaactccaatggttaatccaatgatggctttacaacaaca
+</span></span><span style="display:flex;"><span>agcggccgcagtaaacctgattcccaacacaccaatttacccaccc
+</span></span><span style="display:flex;"><span>&gt;EF491737
+</span></span><span style="display:flex;"><span>actctcgcaatcgtctctccccaaatgatgttaacatcactagaaatgac
+</span></span><span style="display:flex;"><span>aaccgaacatatagcccagtcactcctcgtatcacaacaagtgagcggac
+</span></span><span style="display:flex;"><span>agtaacaccggaacagcggtcgccgggtcgaaaagcgttcgaaaccattc
+</span></span><span style="display:flex;"><span>&gt;EF491738
+</span></span><span style="display:flex;"><span>tccctcgttcattcacaacaaaggaaaagcaaactatgggccattcattg
+</span></span><span style="display:flex;"><span>ttgaaattatgaactatcatcagtattctgcaatgacaagtcatatggtc
+</span></span><span style="display:flex;"><span>aaagtaatgaaacggccccaccaggttccgccaatgaaggtcgaccctga
+</span></span><span style="display:flex;"><span>gg
+</span></span><span style="display:flex;"><span>&gt;EF491739
+</span></span><span style="display:flex;"><span>tccttccaactgttgccaactttccaactacaagacacactgaaccagaa
+</span></span><span style="display:flex;"><span>actacgcggagacctctgtcgccttcaaaaatgacaccttctcttccttc
+</span></span><span style="display:flex;"><span>tcctaccaccaccactttgcctgttttctttttgtcacaaatcactgacg
+</span></span><span style="display:flex;"><span>gcgatgaatcagaagatgaa
+</span></span></code></pre></div><p><strong>Outputs sequence name and length:</strong></p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-fallback" data-lang="fallback"><span style="display:flex;"><span>EF491733    135
+</span></span><span style="display:flex;"><span>EF491734    155
+</span></span><span style="display:flex;"><span>EF491735    140
+</span></span><span style="display:flex;"><span>EF491736    146
+</span></span><span style="display:flex;"><span>EF491737    150
+</span></span><span style="display:flex;"><span>EF491738    152
+</span></span><span style="display:flex;"><span>EF491739    170
+</span></span></code></pre></div><p>I made this today when I needed a way to generate sequence lengths required for some ChIP-Seq analysis.</p>
 </div>
   
         <div id='comments'></div>
@@ -161,7 +205,7 @@ EF491739    170
 
   <div class='cb'></div>
 <footer class="content-width mt3 mb4 f6 center ph3 gray tc tl-l">
-    <a href="http://creativecommons.org/licenses/by/3.0/deed.en_US" class='cc'>CC</a>
+    <a href="https://creativecommons.org/licenses/by-sa/4.0/" class='cc' title="Creative Commons Attribution-ShareAlike 4.0 International License">CC</a>
     <br /><br />
 </footer>
   
@@ -208,7 +252,7 @@ function topFunction() {
 
 
 
-  <script src='https://www.danielecook.com/js/instantclick.js' integrity="" data-no-instant></script>
+  <script src='/js/instantclick.bef6d6fc548b159f3ba2e041e0573beee74ec149a61f0dc5ba22239f80a6830d.js' integrity="sha256-vvbW/FSLFZ87ouBB4Fc77udOwUmmHw3FuiIjn4Cmgw0=" data-no-instant></script>
     <script data-no-instant>
 
     function utterances(index) {
@@ -229,20 +273,6 @@ function topFunction() {
         utterances(location.pathname + location.search)
     });
 
-
-    (function (i, s, o, g, r, a, m) {
-        i['GoogleAnalyticsObject'] = r; i[r] = i[r] || function () {
-            (i[r].q = i[r].q || []).push(arguments)
-        }, i[r].l = 1 * new Date(); a = s.createElement(o),
-            m = s.getElementsByTagName(o)[0]; a.async = 1; a.src = g; m.parentNode.insertBefore(a, m)
-        })(window, document, 'script', 'https://www.google-analytics.com/analytics.js', 'ga');
-
-        ga('create', 'UA-39176354-1', 'auto');
-
-        InstantClick.on('change', function() {
-            ga('send', 'pageview', location.pathname + location.search);
-      });
-       
 
     InstantClick.init();
     </script>

@@ -10,8 +10,16 @@
 
 
 <meta property="og:description" content="Generate markdown tables from clipboard content.
-Download Usage Copy a csv or tsv. The script will attempt to intelligently guess the format. For example, if you copy the table below:
-carat cut color clarity depth table price x y z 0.23 Ideal E SI2 61.5 55 326 3.95 3.98 2.43 0.21 Premium E SI1 59.8 61 326 3.89 3.84 2.31 0.23 Good E VS1 56.9 65 327 4.05 4.07 2.31 0." />
+Download
+Usage
+Copy a CSV or TSV. The script will attempt to intelligently guess the format. For example, if you copy the table below:
+carat   cut color   clarity depth   table   price   x   y   z
+0.23    Ideal   E   SI2 61.5    55  326 3.95    3.98    2.43
+0.21    Premium E   SI1 59.8    61  326 3.89    3.84    2.31
+0.23    Good    E   VS1 56.9    65  327 4.05    4.07    2.31
+0.29    Premium I   VS2 62.4    58  334 4.2 4.23    2.63
+0.31    Good    J   SI2 63.3    58  335 4.34    4.35    2.75
+Then type tbl in Alfred and you will see the following:" />
 <meta property="og:type" content="article" />
 <meta property="og:url" content="https://www.danielecook.com/an-alfred-workflow-for-generating-markdown-tables-from-your-clipboard/" />
 
@@ -20,14 +28,17 @@ carat cut color clarity depth table price x y z 0.23 Ideal E SI2 61.5 55 326 3.9
 
 <meta property="article:modified_time" content="2015-10-30T00:00:00&#43;00:00"/>
 
+<meta property="og:site_name" content="Daniel E. Cook" />
 
 
 
 
+<meta property="article:section" content="posts" />
+
+  <meta property="article:tag" content="Alfred" />
 
 
-
-<meta name="generator" content="Hugo 0.69.1" />
+<meta name="generator" content="Hugo 0.170.0">
 
 <style type="text/css">/*https://coolors.co/afd5aa-f0f2ef-a69f98-3d3d3d-8c6057*/
 :root {
@@ -39,8 +50,8 @@ carat cut color clarity depth table price x y z 0.23 Ideal E SI2 61.5 55 326 3.9
   --background-color: #fff;
   --max-width: 850px;
 }</style>
-<link href='https://www.danielecook.com/css/tachyons.min.min.css' integrity="" rel="stylesheet" media="screen">
-<link href='https://www.danielecook.com/css/styles.min.css' integrity="" rel="stylesheet" media="screen">
+<link href='/css/tachyons.min.min.26bdac78ece02d33477c6e15098a92672062ca8c56e81dea8452cc0b5ea4c900.css' integrity="sha256-Jr2seOzgLTNHfG4VCYqSZyBiyoxW6B3qhFLMC16kyQA=" rel="stylesheet" media="screen">
+<link href='/css/styles.min.6f8a297dd167fd2f3a27bc7383f9a84d2da2303f66193ba841ceb6c5d6b3b315.css' integrity="sha256-b4opfdFn/S86J7xzg/moTS2iMD9mGTuoQc62xdazsxU=" rel="stylesheet" media="screen">
 
 
 <link rel="icon" 
@@ -88,103 +99,103 @@ type="image/x-icon"/>
   </p>
   
   <div class="lh-copy post-content"><p>Generate markdown tables from clipboard content.</p>
-<h4 id="downloadhttpsgithubcomdanielecookmarkdown-table-alfredrawworkflowmarkdown-tablesalfredworkflow"><a href="https://github.com/danielecook/markdown-table-alfred/raw/workflow/markdown-tables.alfredworkflow">Download</a></h4>
+<h4 id="download"><a href="https://github.com/danielecook/markdown-table-alfred/raw/workflow/markdown-tables.alfredworkflow">Download</a></h4>
 <h2 id="usage">Usage</h2>
-<p>Copy a csv or tsv. The script will attempt to intelligently guess the format. For example, if you copy the table below:</p>
-<div class="highlight"><pre style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4"><code class="language-shell" data-lang="shell">carat   cut color   clarity depth   table   price   x   y   z
-0.23    Ideal   E   SI2 61.5    <span style="color:#ae81ff">55</span>  <span style="color:#ae81ff">326</span> 3.95    3.98    2.43
-0.21    Premium E   SI1 59.8    <span style="color:#ae81ff">61</span>  <span style="color:#ae81ff">326</span> 3.89    3.84    2.31
-0.23    Good    E   VS1 56.9    <span style="color:#ae81ff">65</span>  <span style="color:#ae81ff">327</span> 4.05    4.07    2.31
-0.29    Premium I   VS2 62.4    <span style="color:#ae81ff">58</span>  <span style="color:#ae81ff">334</span> 4.2 4.23    2.63
-0.31    Good    J   SI2 63.3    <span style="color:#ae81ff">58</span>  <span style="color:#ae81ff">335</span> 4.34    4.35    2.75
-</code></pre></div><p>Then type <code>tbl</code> in alfred and you will see the following:</p>
+<p>Copy a CSV or TSV. The script will attempt to intelligently guess the format. For example, if you copy the table below:</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-shell" data-lang="shell"><span style="display:flex;"><span>carat   cut color   clarity depth   table   price   x   y   z
+</span></span><span style="display:flex;"><span>0.23    Ideal   E   SI2 61.5    <span style="color:#ae81ff">55</span>  <span style="color:#ae81ff">326</span> 3.95    3.98    2.43
+</span></span><span style="display:flex;"><span>0.21    Premium E   SI1 59.8    <span style="color:#ae81ff">61</span>  <span style="color:#ae81ff">326</span> 3.89    3.84    2.31
+</span></span><span style="display:flex;"><span>0.23    Good    E   VS1 56.9    <span style="color:#ae81ff">65</span>  <span style="color:#ae81ff">327</span> 4.05    4.07    2.31
+</span></span><span style="display:flex;"><span>0.29    Premium I   VS2 62.4    <span style="color:#ae81ff">58</span>  <span style="color:#ae81ff">334</span> 4.2 4.23    2.63
+</span></span><span style="display:flex;"><span>0.31    Good    J   SI2 63.3    <span style="color:#ae81ff">58</span>  <span style="color:#ae81ff">335</span> 4.34    4.35    2.75
+</span></span></code></pre></div><p>Then type <code>tbl</code> in Alfred and you will see the following:</p>
 <p><img src="https://github.com/danielecook/markdown-table-alfred/raw/master/tbl.png" alt="tbl screen"></p>
 <p>You can create a table with or without a header. It will be copied to your clipboard as this:</p>
-<div class="highlight"><pre style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4"><code class="language-shell" data-lang="shell">|   carat | cut     | color   | clarity   | depth   |   table |   price |      x |    y |    z |
-|--------:|:--------|:--------|:----------|:--------|--------:|--------:|-------:|-----:|-----:|
-|    0.23 | Ideal   | E       | SI2       | 61.5    |    <span style="color:#ae81ff">55</span>   |     <span style="color:#ae81ff">326</span> |   3.95 | 3.98 | 2.43 |
-|    0.21 | Premium | E       | SI1       | 59.8    |    <span style="color:#ae81ff">61</span>   |     <span style="color:#ae81ff">326</span> |   3.89 | 3.84 | 2.31 |
-|    0.23 | Good    | E       | VS1       | 56.9    |    <span style="color:#ae81ff">65</span>   |     <span style="color:#ae81ff">327</span> |   4.05 | 4.07 | 2.31 |
-|    0.29 | Premium | I       | VS2       | 62.4    |    <span style="color:#ae81ff">58</span>   |     <span style="color:#ae81ff">334</span> |   4.2  | 4.23 | 2.63 |
-|    0.31 | Good    | J       | SI2       | 63.3    |    <span style="color:#ae81ff">58</span>   |     <span style="color:#ae81ff">335</span> |   4.34 | 4.35 | 2.75 |
-</code></pre></div><p>And it will render like this:</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-shell" data-lang="shell"><span style="display:flex;"><span>|   carat | cut     | color   | clarity   | depth   |   table |   price |      x |    y |    z |
+</span></span><span style="display:flex;"><span>|--------:|:--------|:--------|:----------|:--------|--------:|--------:|-------:|-----:|-----:|
+</span></span><span style="display:flex;"><span>|    0.23 | Ideal   | E       | SI2       | 61.5    |    <span style="color:#ae81ff">55</span>   |     <span style="color:#ae81ff">326</span> |   3.95 | 3.98 | 2.43 |
+</span></span><span style="display:flex;"><span>|    0.21 | Premium | E       | SI1       | 59.8    |    <span style="color:#ae81ff">61</span>   |     <span style="color:#ae81ff">326</span> |   3.89 | 3.84 | 2.31 |
+</span></span><span style="display:flex;"><span>|    0.23 | Good    | E       | VS1       | 56.9    |    <span style="color:#ae81ff">65</span>   |     <span style="color:#ae81ff">327</span> |   4.05 | 4.07 | 2.31 |
+</span></span><span style="display:flex;"><span>|    0.29 | Premium | I       | VS2       | 62.4    |    <span style="color:#ae81ff">58</span>   |     <span style="color:#ae81ff">334</span> |   4.2  | 4.23 | 2.63 |
+</span></span><span style="display:flex;"><span>|    0.31 | Good    | J       | SI2       | 63.3    |    <span style="color:#ae81ff">58</span>   |     <span style="color:#ae81ff">335</span> |   4.34 | 4.35 | 2.75 |
+</span></span></code></pre></div><p>And it will render like this:</p>
 <table>
-<thead>
-<tr>
-<th align="right">carat</th>
-<th align="left">cut</th>
-<th align="left">color</th>
-<th align="left">clarity</th>
-<th align="left">depth</th>
-<th align="right">table</th>
-<th align="right">price</th>
-<th align="right">x</th>
-<th align="right">y</th>
-<th align="right">z</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td align="right">0.23</td>
-<td align="left">Ideal</td>
-<td align="left">E</td>
-<td align="left">SI2</td>
-<td align="left">61.5</td>
-<td align="right">55</td>
-<td align="right">326</td>
-<td align="right">3.95</td>
-<td align="right">3.98</td>
-<td align="right">2.43</td>
-</tr>
-<tr>
-<td align="right">0.21</td>
-<td align="left">Premium</td>
-<td align="left">E</td>
-<td align="left">SI1</td>
-<td align="left">59.8</td>
-<td align="right">61</td>
-<td align="right">326</td>
-<td align="right">3.89</td>
-<td align="right">3.84</td>
-<td align="right">2.31</td>
-</tr>
-<tr>
-<td align="right">0.23</td>
-<td align="left">Good</td>
-<td align="left">E</td>
-<td align="left">VS1</td>
-<td align="left">56.9</td>
-<td align="right">65</td>
-<td align="right">327</td>
-<td align="right">4.05</td>
-<td align="right">4.07</td>
-<td align="right">2.31</td>
-</tr>
-<tr>
-<td align="right">0.29</td>
-<td align="left">Premium</td>
-<td align="left">I</td>
-<td align="left">VS2</td>
-<td align="left">62.4</td>
-<td align="right">58</td>
-<td align="right">334</td>
-<td align="right">4.2</td>
-<td align="right">4.23</td>
-<td align="right">2.63</td>
-</tr>
-<tr>
-<td align="right">0.31</td>
-<td align="left">Good</td>
-<td align="left">J</td>
-<td align="left">SI2</td>
-<td align="left">63.3</td>
-<td align="right">58</td>
-<td align="right">335</td>
-<td align="right">4.34</td>
-<td align="right">4.35</td>
-<td align="right">2.75</td>
-</tr>
-</tbody>
+	<thead>
+			<tr>
+					<th style="text-align: right">carat</th>
+					<th style="text-align: left">cut</th>
+					<th style="text-align: left">color</th>
+					<th style="text-align: left">clarity</th>
+					<th style="text-align: left">depth</th>
+					<th style="text-align: right">table</th>
+					<th style="text-align: right">price</th>
+					<th style="text-align: right">x</th>
+					<th style="text-align: right">y</th>
+					<th style="text-align: right">z</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td style="text-align: right">0.23</td>
+					<td style="text-align: left">Ideal</td>
+					<td style="text-align: left">E</td>
+					<td style="text-align: left">SI2</td>
+					<td style="text-align: left">61.5</td>
+					<td style="text-align: right">55</td>
+					<td style="text-align: right">326</td>
+					<td style="text-align: right">3.95</td>
+					<td style="text-align: right">3.98</td>
+					<td style="text-align: right">2.43</td>
+			</tr>
+			<tr>
+					<td style="text-align: right">0.21</td>
+					<td style="text-align: left">Premium</td>
+					<td style="text-align: left">E</td>
+					<td style="text-align: left">SI1</td>
+					<td style="text-align: left">59.8</td>
+					<td style="text-align: right">61</td>
+					<td style="text-align: right">326</td>
+					<td style="text-align: right">3.89</td>
+					<td style="text-align: right">3.84</td>
+					<td style="text-align: right">2.31</td>
+			</tr>
+			<tr>
+					<td style="text-align: right">0.23</td>
+					<td style="text-align: left">Good</td>
+					<td style="text-align: left">E</td>
+					<td style="text-align: left">VS1</td>
+					<td style="text-align: left">56.9</td>
+					<td style="text-align: right">65</td>
+					<td style="text-align: right">327</td>
+					<td style="text-align: right">4.05</td>
+					<td style="text-align: right">4.07</td>
+					<td style="text-align: right">2.31</td>
+			</tr>
+			<tr>
+					<td style="text-align: right">0.29</td>
+					<td style="text-align: left">Premium</td>
+					<td style="text-align: left">I</td>
+					<td style="text-align: left">VS2</td>
+					<td style="text-align: left">62.4</td>
+					<td style="text-align: right">58</td>
+					<td style="text-align: right">334</td>
+					<td style="text-align: right">4.2</td>
+					<td style="text-align: right">4.23</td>
+					<td style="text-align: right">2.63</td>
+			</tr>
+			<tr>
+					<td style="text-align: right">0.31</td>
+					<td style="text-align: left">Good</td>
+					<td style="text-align: left">J</td>
+					<td style="text-align: left">SI2</td>
+					<td style="text-align: left">63.3</td>
+					<td style="text-align: right">58</td>
+					<td style="text-align: right">335</td>
+					<td style="text-align: right">4.34</td>
+					<td style="text-align: right">4.35</td>
+					<td style="text-align: right">2.75</td>
+			</tr>
+	</tbody>
 </table>
 </div>
   
@@ -219,15 +230,15 @@ type="image/x-icon"/>
 
   <div class='cb'></div>
 <footer class="content-width mt3 mb4 f6 center ph3 gray tc tl-l">
-    <a href="http://creativecommons.org/licenses/by/3.0/deed.en_US" class='cc'>CC</a>
+    <a href="https://creativecommons.org/licenses/by-sa/4.0/" class='cc' title="Creative Commons Attribution-ShareAlike 4.0 International License">CC</a>
     <br /><br />
 </footer>
   
 
 
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/tocbot/4.4.2/tocbot.min.js"></script>
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/tocbot/4.4.2/tocbot.css">
+<script src="/vendor/tocbot/tocbot.min.d40d0ac62013e692bc18358b968815c91339211cf6df1da77dee2bd3db34b7fa.js" integrity="sha256-1A0KxiAT5pK8GDWLlogVyRM5IRz23x2nfe4r09s0t/o="></script>
+<link rel="stylesheet" href="/vendor/tocbot/tocbot.cd3374afed0e29a22fdb1a9e34d218c4d934a5627af88a8f19cd620e0573585d.css" integrity="sha256-zTN0r&#43;0OKaIv2xqeNNIYxNk0pWJ6&#43;IqPGc1iDgVzWF0=">
 <style>.is-active-link::before { background-color: var(--secondary-color); }</style>
 
 
@@ -281,7 +292,7 @@ if (document.getElementById("contents-list") !== null && document.getElementsByC
 
 
 
-  <script src='https://www.danielecook.com/js/instantclick.js' integrity="" data-no-instant></script>
+  <script src='/js/instantclick.bef6d6fc548b159f3ba2e041e0573beee74ec149a61f0dc5ba22239f80a6830d.js' integrity="sha256-vvbW/FSLFZ87ouBB4Fc77udOwUmmHw3FuiIjn4Cmgw0=" data-no-instant></script>
     <script data-no-instant>
 
     function utterances(index) {
@@ -302,20 +313,6 @@ if (document.getElementById("contents-list") !== null && document.getElementsByC
         utterances(location.pathname + location.search)
     });
 
-
-    (function (i, s, o, g, r, a, m) {
-        i['GoogleAnalyticsObject'] = r; i[r] = i[r] || function () {
-            (i[r].q = i[r].q || []).push(arguments)
-        }, i[r].l = 1 * new Date(); a = s.createElement(o),
-            m = s.getElementsByTagName(o)[0]; a.async = 1; a.src = g; m.parentNode.insertBefore(a, m)
-        })(window, document, 'script', 'https://www.google-analytics.com/analytics.js', 'ga');
-
-        ga('create', 'UA-39176354-1', 'auto');
-
-        InstantClick.on('change', function() {
-            ga('send', 'pageview', location.pathname + location.search);
-      });
-       
 
     InstantClick.init();
     </script>

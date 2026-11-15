@@ -9,8 +9,76 @@
   <meta content='Parallelize bcftools functions - Daniel E. Cook' property='og:title' />
 
 
-<meta property="og:description" content="bcftools is a great for working with variant call files. In general, it is fast. However, I have found that the process of merging VCF files (using bcftools merge) and performing concordance checking (using bcftools gtcheck) can be a little bit slow. That is why I wrote two functions that take advantage of GNU Parallel to parallelize them.
-# ~/.bashrc: executed by bash(1) for non-login shells. # see /usr/share/doc/bash/examples/startup-files (in the package bash-doc) # for examples function bam_chromosomes() { # Fetch chromosomes from a bam file samtools view -H $1 | \  grep -Po &#39;SN:(." />
+<meta property="og:description" content="bcftools is a great tool for working with variant call files. In general, it is fast. However, I have found that the process of merging VCF files (using bcftools merge) and performing concordance checking (using bcftools gtcheck) can be a little bit slow. That is why I wrote two functions that take advantage of GNU Parallel to parallelize them.
+# ~/.bashrc: executed by bash(1) for non-login shells.
+# see /usr/share/doc/bash/examples/startup-files (in the package bash-doc)
+# for examples
+
+function bam_chromosomes() {
+    # Fetch chromosomes from a bam file
+    samtools view -H $1 | \
+    grep -Po &#39;SN:(.*)\t&#39; | \
+    cut -c 4-1000
+}
+
+function vcf_chromosomes() {
+    # Fetch contigs from a vcf file.
+    bcftools view -h $1 | \
+    grep &#39;contig&#39; | \
+    egrep -o &#34;ID=([^,]&#43;)&#34; | \
+    sed &#39;s/ID=//g&#39; | \
+    tr &#39;\n&#39; &#39; &#39;
+}
+
+
+PARALLEL_CORES=6
+function parallel_bcftools_merge() {
+    file_set=`echo $@ | egrep -o &#39;(\-l|\-\-file-list)(=|[ ]&#43;)[^ ]&#43;&#39; | tr &#39;=&#39; &#39; &#39; | cut -f 2 -d &#39; &#39;`
+    if [ -n &#34;${file_set}&#34; ]
+        then
+            find_vcf=`cat ${file_set} | head -n 1`
+        else
+            find_vcf=`echo $@ | tr &#39;\t&#39; &#39;\n&#39; | egrep -o &#39;[^ ]&#43;.vcf.gz&#39; | awk &#39;NR == 1 { print }&#39; - `
+    fi
+    contigs=`vcf_chromosomes ${find_vcf}`
+    current_dir=$(dirname ${find_vcf})
+    hash_merge=`echo &#34;$@&#34; | md5sum | cut -c 1-5`
+    output_prefix=&#34;${current_dir}/parallel_merge.${hash_merge}&#34;
+    
+    parallel --gnu --workdir ${current_dir} \
+    --env args -j ${PARALLEL_CORES} \
+    &#39;bcftools merge -r {1} -O u &#39; $@ &#39; &gt; &#39; ${output_prefix}&#39;.{1}.bcf&#39; ::: ${contigs} 
+    
+    order=`echo $contigs | tr &#39; &#39; &#39;\n&#39; | awk -v &#34;prefix=${output_prefix}&#34; &#39;{ print prefix &#34;.&#34; $0 &#34;.bcf&#34; }&#39;`
+    bcftools concat -O v ${order} | grep -v &#39;parallel_merge&#39; | sed &#39;s/##bcftools_mergeCommand=merge -r I -O u /##bcftools_mergeCommand=merge /g&#39; | bcftools view -O u
+    rm ${order}
+}
+
+
+PARALLEL_CORES=6
+function parallel_bcftools_gtcheck() {
+    find_vcf=`echo $@ | tr &#39;\t&#39; &#39;\n&#39; | egrep -o &#39;[^ ]&#43;.vcf.gz&#39; | awk &#39;NR == 1 { print }&#39; - `
+    contigs=`vcf_chromosomes ${find_vcf}`
+    current_dir=$(dirname ${find_vcf})
+    hash_merge=`echo &#34;$@&#34; | md5sum | cut -c 1-5`
+    output_prefix=&#34;${current_dir}/parallel_concordance.${hash_merge}&#34;
+    gtcheck_options=`echo $@ | awk -v vcf=${find_vcf} &#39;{ gsub(vcf,&#34;&#34;,$0); print $0; }&#39;`
+    parallel --gnu  -j ${PARALLEL_CORES} --workdir ${current_dir} &#39;bcftools view &#39; ${find_vcf} &#39; {} | \
+    bcftools gtcheck &#39; ${gtcheck_options} &#39; - | \
+    awk -v chrom={} &#34;/^CN/ { print \$0 \&#34;\t\&#34; chrom } \$0 !~ /.*CN.*/ { print } \$0 ~ /^# \[1\]CN/ { print \$0 \&#34;\tchrom\&#34;}&#34; - &gt; &#39; ${output_prefix}&#39;.{}.tsv&#39; ::: ${contigs}
+
+    order=`echo $contigs | tr &#39; &#39; &#39;\n&#39; | awk -v &#34;prefix=${output_prefix}&#34; &#39;{ print prefix &#34;.&#34; $0 &#34;.tsv&#34; }&#39;`
+    cat ${order} | \
+    grep &#39;CN&#39; | \
+    awk &#39;NR == 1 &amp;&amp; /Discordance/ { print } NR &gt; 1 &amp;&amp; $0 !~ /Discordance/ { print }&#39; | \
+    awk &#39;{ gsub(&#34;(# |\\[[0-9]&#43;\\])&#34;,&#34;&#34;, $0); gsub(&#34; &#34;,&#34;_&#34;, $0); print }&#39; | \
+    cut -f 2-7 | datamash --header-in --sort --group=Sample_i,Sample_j sum Discordance  sum Number_of_sites | \
+    cat &lt;(echo -e &#34;sample_i\tsample_j\tdiscordance\tnumber_of_sites&#34;) - | \
+    awk &#39;NR == 1 { print $0 &#34;\tconcordance&#34; } NR &gt; 1 &amp;&amp; $4 == 0 { print $0 &#34;\t&#34; } NR &gt; 1 &amp;&amp; $4 &gt; 0 { print $0 &#34;\t&#34; ($4-$3)/$4 }&#39;
+    rm ${order}
+}
+Usage
+The function vcf_chromosomes extracts chromosome names from a VCF file using bcftools. Parallelization occurs across chromosomes." />
 <meta property="og:type" content="article" />
 <meta property="og:url" content="https://www.danielecook.com/parallelize-bcftools-functions/" />
 
@@ -19,14 +87,17 @@
 
 <meta property="article:modified_time" content="2015-11-21T00:00:00&#43;00:00"/>
 
+<meta property="og:site_name" content="Daniel E. Cook" />
 
 
 
 
+<meta property="article:section" content="posts" />
+
+  <meta property="article:tag" content="VCF" />
 
 
-
-<meta name="generator" content="Hugo 0.69.1" />
+<meta name="generator" content="Hugo 0.170.0">
 
 <style type="text/css">/*https://coolors.co/afd5aa-f0f2ef-a69f98-3d3d3d-8c6057*/
 :root {
@@ -38,8 +109,8 @@
   --background-color: #fff;
   --max-width: 850px;
 }</style>
-<link href='https://www.danielecook.com/css/tachyons.min.min.css' integrity="" rel="stylesheet" media="screen">
-<link href='https://www.danielecook.com/css/styles.min.css' integrity="" rel="stylesheet" media="screen">
+<link href='/css/tachyons.min.min.26bdac78ece02d33477c6e15098a92672062ca8c56e81dea8452cc0b5ea4c900.css' integrity="sha256-Jr2seOzgLTNHfG4VCYqSZyBiyoxW6B3qhFLMC16kyQA=" rel="stylesheet" media="screen">
+<link href='/css/styles.min.6f8a297dd167fd2f3a27bc7383f9a84d2da2303f66193ba841ceb6c5d6b3b315.css' integrity="sha256-b4opfdFn/S86J7xzg/moTS2iMD9mGTuoQc62xdazsxU=" rel="stylesheet" media="screen">
 
 
 <link rel="icon" 
@@ -86,147 +157,146 @@ type="image/x-icon"/>
     
   </p>
   
-  <div class="lh-copy post-content"><p><a href="http://samtools.github.io/bcftools/">bcftools</a> is a great for working with <a href="http://www.1000genomes.org/wiki/analysis/variant%20call%20format/vcf-variant-call-format-version-41">variant call files</a>. In general, it is fast. However, I have found that the process of merging VCF files (using <code>bcftools merge</code>) and performing concordance checking (using <code>bcftools gtcheck</code>) can be a little bit slow. That is why I wrote two functions that take advantage of <a href="http://www.gnu.org/software/parallel/">GNU Parallel</a> to parallelize them.</p>
-<div class="highlight"><pre style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4"><code class="language-bash" data-lang="bash"><span style="color:#75715e"># ~/.bashrc: executed by bash(1) for non-login shells.</span>
-<span style="color:#75715e"># see /usr/share/doc/bash/examples/startup-files (in the package bash-doc)</span>
-<span style="color:#75715e"># for examples</span>
-
-<span style="color:#66d9ef">function</span> bam_chromosomes<span style="color:#f92672">()</span> <span style="color:#f92672">{</span>
-    <span style="color:#75715e"># Fetch chromosomes from a bam file</span>
-    samtools view -H $1 | <span style="color:#ae81ff">\
-</span><span style="color:#ae81ff"></span>    grep -Po <span style="color:#e6db74">&#39;SN:(.*)\t&#39;</span> | <span style="color:#ae81ff">\
-</span><span style="color:#ae81ff"></span>    cut -c 4-1000
-<span style="color:#f92672">}</span>
-
-<span style="color:#66d9ef">function</span> vcf_chromosomes<span style="color:#f92672">()</span> <span style="color:#f92672">{</span>
-    <span style="color:#75715e"># Fetch contigs from a vcf file.</span>
-    bcftools view -h $1 | <span style="color:#ae81ff">\
-</span><span style="color:#ae81ff"></span>    grep <span style="color:#e6db74">&#39;contig&#39;</span> | <span style="color:#ae81ff">\
-</span><span style="color:#ae81ff"></span>    egrep -o <span style="color:#e6db74">&#34;ID=([^,]+)&#34;</span> | <span style="color:#ae81ff">\
-</span><span style="color:#ae81ff"></span>    sed <span style="color:#e6db74">&#39;s/ID=//g&#39;</span> | <span style="color:#ae81ff">\
-</span><span style="color:#ae81ff"></span>    tr <span style="color:#e6db74">&#39;\n&#39;</span> <span style="color:#e6db74">&#39; &#39;</span>
-<span style="color:#f92672">}</span>
-
-
-PARALLEL_CORES<span style="color:#f92672">=</span><span style="color:#ae81ff">6</span>
-<span style="color:#66d9ef">function</span> parallel_bcftools_merge<span style="color:#f92672">()</span> <span style="color:#f92672">{</span>
-    file_set<span style="color:#f92672">=</span><span style="color:#e6db74">`</span>echo $@ | egrep -o <span style="color:#e6db74">&#39;(\-l|\-\-file-list)(=|[ ]+)[^ ]+&#39;</span> | tr <span style="color:#e6db74">&#39;=&#39;</span> <span style="color:#e6db74">&#39; &#39;</span> | cut -f <span style="color:#ae81ff">2</span> -d <span style="color:#e6db74">&#39; &#39;</span><span style="color:#e6db74">`</span>
-    <span style="color:#66d9ef">if</span> <span style="color:#f92672">[</span> -n <span style="color:#e6db74">&#34;</span><span style="color:#e6db74">${</span>file_set<span style="color:#e6db74">}</span><span style="color:#e6db74">&#34;</span> <span style="color:#f92672">]</span>
-        <span style="color:#66d9ef">then</span>
-            find_vcf<span style="color:#f92672">=</span><span style="color:#e6db74">`</span>cat <span style="color:#e6db74">${</span>file_set<span style="color:#e6db74">}</span> | head -n 1<span style="color:#e6db74">`</span>
-        <span style="color:#66d9ef">else</span>
-            find_vcf<span style="color:#f92672">=</span><span style="color:#e6db74">`</span>echo $@ | tr <span style="color:#e6db74">&#39;\t&#39;</span> <span style="color:#e6db74">&#39;\n&#39;</span> | egrep -o <span style="color:#e6db74">&#39;[^ ]+.vcf.gz&#39;</span> | awk <span style="color:#e6db74">&#39;NR == 1 { print }&#39;</span> - <span style="color:#e6db74">`</span>
-    <span style="color:#66d9ef">fi</span>
-    contigs<span style="color:#f92672">=</span><span style="color:#e6db74">`</span>vcf_chromosomes <span style="color:#e6db74">${</span>find_vcf<span style="color:#e6db74">}</span><span style="color:#e6db74">`</span>
-    current_dir<span style="color:#f92672">=</span><span style="color:#66d9ef">$(</span>dirname <span style="color:#e6db74">${</span>find_vcf<span style="color:#e6db74">}</span><span style="color:#66d9ef">)</span>
-    hash_merge<span style="color:#f92672">=</span><span style="color:#e6db74">`</span>echo <span style="color:#e6db74">&#34;</span>$@<span style="color:#e6db74">&#34;</span> | md5sum | cut -c 1-5<span style="color:#e6db74">`</span>
-    output_prefix<span style="color:#f92672">=</span><span style="color:#e6db74">&#34;</span><span style="color:#e6db74">${</span>current_dir<span style="color:#e6db74">}</span><span style="color:#e6db74">/parallel_merge.</span><span style="color:#e6db74">${</span>hash_merge<span style="color:#e6db74">}</span><span style="color:#e6db74">&#34;</span>
-    
-    parallel --gnu --workdir <span style="color:#e6db74">${</span>current_dir<span style="color:#e6db74">}</span> <span style="color:#ae81ff">\
-</span><span style="color:#ae81ff"></span>    --env args -j <span style="color:#e6db74">${</span>PARALLEL_CORES<span style="color:#e6db74">}</span> <span style="color:#ae81ff">\
-</span><span style="color:#ae81ff"></span>    <span style="color:#e6db74">&#39;bcftools merge -r {1} -O u &#39;</span> $@ <span style="color:#e6db74">&#39; &gt; &#39;</span> <span style="color:#e6db74">${</span>output_prefix<span style="color:#e6db74">}</span><span style="color:#e6db74">&#39;.{1}.bcf&#39;</span> ::: <span style="color:#e6db74">${</span>contigs<span style="color:#e6db74">}</span> 
-    
-    order<span style="color:#f92672">=</span><span style="color:#e6db74">`</span>echo $contigs | tr <span style="color:#e6db74">&#39; &#39;</span> <span style="color:#e6db74">&#39;\n&#39;</span> | awk -v <span style="color:#e6db74">&#34;prefix=</span><span style="color:#e6db74">${</span>output_prefix<span style="color:#e6db74">}</span><span style="color:#e6db74">&#34;</span> <span style="color:#e6db74">&#39;{ print prefix &#34;.&#34; $0 &#34;.bcf&#34; }&#39;</span><span style="color:#e6db74">`</span>
-    bcftools concat -O v <span style="color:#e6db74">${</span>order<span style="color:#e6db74">}</span> | grep -v <span style="color:#e6db74">&#39;parallel_merge&#39;</span> | sed <span style="color:#e6db74">&#39;s/##bcftools_mergeCommand=merge -r I -O u /##bcftools_mergeCommand=merge /g&#39;</span> | bcftools view -O u
-    rm <span style="color:#e6db74">${</span>order<span style="color:#e6db74">}</span>
-<span style="color:#f92672">}</span>
-
-
-PARALLEL_CORES<span style="color:#f92672">=</span><span style="color:#ae81ff">6</span>
-<span style="color:#66d9ef">function</span> parallel_bcftools_gtcheck<span style="color:#f92672">()</span> <span style="color:#f92672">{</span>
-    find_vcf<span style="color:#f92672">=</span><span style="color:#e6db74">`</span>echo $@ | tr <span style="color:#e6db74">&#39;\t&#39;</span> <span style="color:#e6db74">&#39;\n&#39;</span> | egrep -o <span style="color:#e6db74">&#39;[^ ]+.vcf.gz&#39;</span> | awk <span style="color:#e6db74">&#39;NR == 1 { print }&#39;</span> - <span style="color:#e6db74">`</span>
-    contigs<span style="color:#f92672">=</span><span style="color:#e6db74">`</span>vcf_chromosomes <span style="color:#e6db74">${</span>find_vcf<span style="color:#e6db74">}</span><span style="color:#e6db74">`</span>
-    current_dir<span style="color:#f92672">=</span><span style="color:#66d9ef">$(</span>dirname <span style="color:#e6db74">${</span>find_vcf<span style="color:#e6db74">}</span><span style="color:#66d9ef">)</span>
-    hash_merge<span style="color:#f92672">=</span><span style="color:#e6db74">`</span>echo <span style="color:#e6db74">&#34;</span>$@<span style="color:#e6db74">&#34;</span> | md5sum | cut -c 1-5<span style="color:#e6db74">`</span>
-    output_prefix<span style="color:#f92672">=</span><span style="color:#e6db74">&#34;</span><span style="color:#e6db74">${</span>current_dir<span style="color:#e6db74">}</span><span style="color:#e6db74">/parallel_concordance.</span><span style="color:#e6db74">${</span>hash_merge<span style="color:#e6db74">}</span><span style="color:#e6db74">&#34;</span>
-    gtcheck_options<span style="color:#f92672">=</span><span style="color:#e6db74">`</span>echo $@ | awk -v vcf<span style="color:#f92672">=</span><span style="color:#e6db74">${</span>find_vcf<span style="color:#e6db74">}</span> <span style="color:#e6db74">&#39;{ gsub(vcf,&#34;&#34;,$0); print $0; }&#39;</span><span style="color:#e6db74">`</span>
-    parallel --gnu  -j <span style="color:#e6db74">${</span>PARALLEL_CORES<span style="color:#e6db74">}</span> --workdir <span style="color:#e6db74">${</span>current_dir<span style="color:#e6db74">}</span> <span style="color:#e6db74">&#39;bcftools view &#39;</span> <span style="color:#e6db74">${</span>find_vcf<span style="color:#e6db74">}</span> <span style="color:#e6db74">&#39; {} | \
-</span><span style="color:#e6db74">    bcftools gtcheck &#39;</span> <span style="color:#e6db74">${</span>gtcheck_options<span style="color:#e6db74">}</span> <span style="color:#e6db74">&#39; - | \
-</span><span style="color:#e6db74">    awk -v chrom={} &#34;/^CN/ { print \$0 \&#34;\t\&#34; chrom } \$0 !~ /.*CN.*/ { print } \$0 ~ /^# \[1\]CN/ { print \$0 \&#34;\tchrom\&#34;}&#34; - &gt; &#39;</span> <span style="color:#e6db74">${</span>output_prefix<span style="color:#e6db74">}</span><span style="color:#e6db74">&#39;.{}.tsv&#39;</span> ::: <span style="color:#e6db74">${</span>contigs<span style="color:#e6db74">}</span>
-
-    order<span style="color:#f92672">=</span><span style="color:#e6db74">`</span>echo $contigs | tr <span style="color:#e6db74">&#39; &#39;</span> <span style="color:#e6db74">&#39;\n&#39;</span> | awk -v <span style="color:#e6db74">&#34;prefix=</span><span style="color:#e6db74">${</span>output_prefix<span style="color:#e6db74">}</span><span style="color:#e6db74">&#34;</span> <span style="color:#e6db74">&#39;{ print prefix &#34;.&#34; $0 &#34;.tsv&#34; }&#39;</span><span style="color:#e6db74">`</span>
-    cat <span style="color:#e6db74">${</span>order<span style="color:#e6db74">}</span> | <span style="color:#ae81ff">\
-</span><span style="color:#ae81ff"></span>    grep <span style="color:#e6db74">&#39;CN&#39;</span> | <span style="color:#ae81ff">\
-</span><span style="color:#ae81ff"></span>    awk <span style="color:#e6db74">&#39;NR == 1 &amp;&amp; /Discordance/ { print } NR &gt; 1 &amp;&amp; $0 !~ /Discordance/ { print }&#39;</span> | <span style="color:#ae81ff">\
-</span><span style="color:#ae81ff"></span>    awk <span style="color:#e6db74">&#39;{ gsub(&#34;(# |\\[[0-9]+\\])&#34;,&#34;&#34;, $0); gsub(&#34; &#34;,&#34;_&#34;, $0); print }&#39;</span> | <span style="color:#ae81ff">\
-</span><span style="color:#ae81ff"></span>    cut -f 2-7 | datamash --header-in --sort --group<span style="color:#f92672">=</span>Sample_i,Sample_j sum Discordance  sum Number_of_sites | <span style="color:#ae81ff">\
-</span><span style="color:#ae81ff"></span>    cat &lt;<span style="color:#f92672">(</span>echo -e <span style="color:#e6db74">&#34;sample_i\tsample_j\tdiscordance\tnumber_of_sites&#34;</span><span style="color:#f92672">)</span> - | <span style="color:#ae81ff">\
-</span><span style="color:#ae81ff"></span>    awk <span style="color:#e6db74">&#39;NR == 1 { print $0 &#34;\tconcordance&#34; } NR &gt; 1 &amp;&amp; $4 == 0 { print $0 &#34;\t&#34; } NR &gt; 1 &amp;&amp; $4 &gt; 0 { print $0 &#34;\t&#34; ($4-$3)/$4 }&#39;</span>
-    rm <span style="color:#e6db74">${</span>order<span style="color:#e6db74">}</span>
-<span style="color:#f92672">}</span>
-
-</code></pre></div><h3 id="usage">Usage</h3>
-<p>The function <code>vcf_chromosomes</code> extracts chromosomes names from a VCF file using bcftools. Parallelization occurs across chromosomes.</p>
+  <div class="lh-copy post-content"><p><a href="http://samtools.github.io/bcftools/">bcftools</a> is a great tool for working with <a href="http://www.1000genomes.org/wiki/analysis/variant%20call%20format/vcf-variant-call-format-version-41">variant call files</a>. In general, it is fast. However, I have found that the process of merging VCF files (using <code>bcftools merge</code>) and performing concordance checking (using <code>bcftools gtcheck</code>) can be a little bit slow. That is why I wrote two functions that take advantage of <a href="http://www.gnu.org/software/parallel/">GNU Parallel</a> to parallelize them.</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-bash" data-lang="bash"><span style="display:flex;"><span><span style="color:#75715e"># ~/.bashrc: executed by bash(1) for non-login shells.</span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e"># see /usr/share/doc/bash/examples/startup-files (in the package bash-doc)</span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e"># for examples</span>
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">function</span> bam_chromosomes<span style="color:#f92672">()</span> <span style="color:#f92672">{</span>
+</span></span><span style="display:flex;"><span>    <span style="color:#75715e"># Fetch chromosomes from a bam file</span>
+</span></span><span style="display:flex;"><span>    samtools view -H $1 | <span style="color:#ae81ff">\
+</span></span></span><span style="display:flex;"><span>    grep -Po <span style="color:#e6db74">&#39;SN:(.*)\t&#39;</span> | <span style="color:#ae81ff">\
+</span></span></span><span style="display:flex;"><span>    cut -c 4-1000
+</span></span><span style="display:flex;"><span><span style="color:#f92672">}</span>
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">function</span> vcf_chromosomes<span style="color:#f92672">()</span> <span style="color:#f92672">{</span>
+</span></span><span style="display:flex;"><span>    <span style="color:#75715e"># Fetch contigs from a vcf file.</span>
+</span></span><span style="display:flex;"><span>    bcftools view -h $1 | <span style="color:#ae81ff">\
+</span></span></span><span style="display:flex;"><span>    grep <span style="color:#e6db74">&#39;contig&#39;</span> | <span style="color:#ae81ff">\
+</span></span></span><span style="display:flex;"><span>    egrep -o <span style="color:#e6db74">&#34;ID=([^,]+)&#34;</span> | <span style="color:#ae81ff">\
+</span></span></span><span style="display:flex;"><span>    sed <span style="color:#e6db74">&#39;s/ID=//g&#39;</span> | <span style="color:#ae81ff">\
+</span></span></span><span style="display:flex;"><span>    tr <span style="color:#e6db74">&#39;\n&#39;</span> <span style="color:#e6db74">&#39; &#39;</span>
+</span></span><span style="display:flex;"><span><span style="color:#f92672">}</span>
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>PARALLEL_CORES<span style="color:#f92672">=</span><span style="color:#ae81ff">6</span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">function</span> parallel_bcftools_merge<span style="color:#f92672">()</span> <span style="color:#f92672">{</span>
+</span></span><span style="display:flex;"><span>    file_set<span style="color:#f92672">=</span><span style="color:#e6db74">`</span>echo $@ | egrep -o <span style="color:#e6db74">&#39;(\-l|\-\-file-list)(=|[ ]+)[^ ]+&#39;</span> | tr <span style="color:#e6db74">&#39;=&#39;</span> <span style="color:#e6db74">&#39; &#39;</span> | cut -f <span style="color:#ae81ff">2</span> -d <span style="color:#e6db74">&#39; &#39;</span><span style="color:#e6db74">`</span>
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">if</span> <span style="color:#f92672">[</span> -n <span style="color:#e6db74">&#34;</span><span style="color:#e6db74">${</span>file_set<span style="color:#e6db74">}</span><span style="color:#e6db74">&#34;</span> <span style="color:#f92672">]</span>
+</span></span><span style="display:flex;"><span>        <span style="color:#66d9ef">then</span>
+</span></span><span style="display:flex;"><span>            find_vcf<span style="color:#f92672">=</span><span style="color:#e6db74">`</span>cat <span style="color:#e6db74">${</span>file_set<span style="color:#e6db74">}</span> | head -n 1<span style="color:#e6db74">`</span>
+</span></span><span style="display:flex;"><span>        <span style="color:#66d9ef">else</span>
+</span></span><span style="display:flex;"><span>            find_vcf<span style="color:#f92672">=</span><span style="color:#e6db74">`</span>echo $@ | tr <span style="color:#e6db74">&#39;\t&#39;</span> <span style="color:#e6db74">&#39;\n&#39;</span> | egrep -o <span style="color:#e6db74">&#39;[^ ]+.vcf.gz&#39;</span> | awk <span style="color:#e6db74">&#39;NR == 1 { print }&#39;</span> - <span style="color:#e6db74">`</span>
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">fi</span>
+</span></span><span style="display:flex;"><span>    contigs<span style="color:#f92672">=</span><span style="color:#e6db74">`</span>vcf_chromosomes <span style="color:#e6db74">${</span>find_vcf<span style="color:#e6db74">}</span><span style="color:#e6db74">`</span>
+</span></span><span style="display:flex;"><span>    current_dir<span style="color:#f92672">=</span><span style="color:#66d9ef">$(</span>dirname <span style="color:#e6db74">${</span>find_vcf<span style="color:#e6db74">}</span><span style="color:#66d9ef">)</span>
+</span></span><span style="display:flex;"><span>    hash_merge<span style="color:#f92672">=</span><span style="color:#e6db74">`</span>echo <span style="color:#e6db74">&#34;</span>$@<span style="color:#e6db74">&#34;</span> | md5sum | cut -c 1-5<span style="color:#e6db74">`</span>
+</span></span><span style="display:flex;"><span>    output_prefix<span style="color:#f92672">=</span><span style="color:#e6db74">&#34;</span><span style="color:#e6db74">${</span>current_dir<span style="color:#e6db74">}</span><span style="color:#e6db74">/parallel_merge.</span><span style="color:#e6db74">${</span>hash_merge<span style="color:#e6db74">}</span><span style="color:#e6db74">&#34;</span>
+</span></span><span style="display:flex;"><span>    
+</span></span><span style="display:flex;"><span>    parallel --gnu --workdir <span style="color:#e6db74">${</span>current_dir<span style="color:#e6db74">}</span> <span style="color:#ae81ff">\
+</span></span></span><span style="display:flex;"><span>    --env args -j <span style="color:#e6db74">${</span>PARALLEL_CORES<span style="color:#e6db74">}</span> <span style="color:#ae81ff">\
+</span></span></span><span style="display:flex;"><span>    <span style="color:#e6db74">&#39;bcftools merge -r {1} -O u &#39;</span> $@ <span style="color:#e6db74">&#39; &gt; &#39;</span> <span style="color:#e6db74">${</span>output_prefix<span style="color:#e6db74">}</span><span style="color:#e6db74">&#39;.{1}.bcf&#39;</span> ::: <span style="color:#e6db74">${</span>contigs<span style="color:#e6db74">}</span> 
+</span></span><span style="display:flex;"><span>    
+</span></span><span style="display:flex;"><span>    order<span style="color:#f92672">=</span><span style="color:#e6db74">`</span>echo $contigs | tr <span style="color:#e6db74">&#39; &#39;</span> <span style="color:#e6db74">&#39;\n&#39;</span> | awk -v <span style="color:#e6db74">&#34;prefix=</span><span style="color:#e6db74">${</span>output_prefix<span style="color:#e6db74">}</span><span style="color:#e6db74">&#34;</span> <span style="color:#e6db74">&#39;{ print prefix &#34;.&#34; $0 &#34;.bcf&#34; }&#39;</span><span style="color:#e6db74">`</span>
+</span></span><span style="display:flex;"><span>    bcftools concat -O v <span style="color:#e6db74">${</span>order<span style="color:#e6db74">}</span> | grep -v <span style="color:#e6db74">&#39;parallel_merge&#39;</span> | sed <span style="color:#e6db74">&#39;s/##bcftools_mergeCommand=merge -r I -O u /##bcftools_mergeCommand=merge /g&#39;</span> | bcftools view -O u
+</span></span><span style="display:flex;"><span>    rm <span style="color:#e6db74">${</span>order<span style="color:#e6db74">}</span>
+</span></span><span style="display:flex;"><span><span style="color:#f92672">}</span>
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>PARALLEL_CORES<span style="color:#f92672">=</span><span style="color:#ae81ff">6</span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">function</span> parallel_bcftools_gtcheck<span style="color:#f92672">()</span> <span style="color:#f92672">{</span>
+</span></span><span style="display:flex;"><span>    find_vcf<span style="color:#f92672">=</span><span style="color:#e6db74">`</span>echo $@ | tr <span style="color:#e6db74">&#39;\t&#39;</span> <span style="color:#e6db74">&#39;\n&#39;</span> | egrep -o <span style="color:#e6db74">&#39;[^ ]+.vcf.gz&#39;</span> | awk <span style="color:#e6db74">&#39;NR == 1 { print }&#39;</span> - <span style="color:#e6db74">`</span>
+</span></span><span style="display:flex;"><span>    contigs<span style="color:#f92672">=</span><span style="color:#e6db74">`</span>vcf_chromosomes <span style="color:#e6db74">${</span>find_vcf<span style="color:#e6db74">}</span><span style="color:#e6db74">`</span>
+</span></span><span style="display:flex;"><span>    current_dir<span style="color:#f92672">=</span><span style="color:#66d9ef">$(</span>dirname <span style="color:#e6db74">${</span>find_vcf<span style="color:#e6db74">}</span><span style="color:#66d9ef">)</span>
+</span></span><span style="display:flex;"><span>    hash_merge<span style="color:#f92672">=</span><span style="color:#e6db74">`</span>echo <span style="color:#e6db74">&#34;</span>$@<span style="color:#e6db74">&#34;</span> | md5sum | cut -c 1-5<span style="color:#e6db74">`</span>
+</span></span><span style="display:flex;"><span>    output_prefix<span style="color:#f92672">=</span><span style="color:#e6db74">&#34;</span><span style="color:#e6db74">${</span>current_dir<span style="color:#e6db74">}</span><span style="color:#e6db74">/parallel_concordance.</span><span style="color:#e6db74">${</span>hash_merge<span style="color:#e6db74">}</span><span style="color:#e6db74">&#34;</span>
+</span></span><span style="display:flex;"><span>    gtcheck_options<span style="color:#f92672">=</span><span style="color:#e6db74">`</span>echo $@ | awk -v vcf<span style="color:#f92672">=</span><span style="color:#e6db74">${</span>find_vcf<span style="color:#e6db74">}</span> <span style="color:#e6db74">&#39;{ gsub(vcf,&#34;&#34;,$0); print $0; }&#39;</span><span style="color:#e6db74">`</span>
+</span></span><span style="display:flex;"><span>    parallel --gnu  -j <span style="color:#e6db74">${</span>PARALLEL_CORES<span style="color:#e6db74">}</span> --workdir <span style="color:#e6db74">${</span>current_dir<span style="color:#e6db74">}</span> <span style="color:#e6db74">&#39;bcftools view &#39;</span> <span style="color:#e6db74">${</span>find_vcf<span style="color:#e6db74">}</span> <span style="color:#e6db74">&#39; {} | \
+</span></span></span><span style="display:flex;"><span><span style="color:#e6db74">    bcftools gtcheck &#39;</span> <span style="color:#e6db74">${</span>gtcheck_options<span style="color:#e6db74">}</span> <span style="color:#e6db74">&#39; - | \
+</span></span></span><span style="display:flex;"><span><span style="color:#e6db74">    awk -v chrom={} &#34;/^CN/ { print \$0 \&#34;\t\&#34; chrom } \$0 !~ /.*CN.*/ { print } \$0 ~ /^# \[1\]CN/ { print \$0 \&#34;\tchrom\&#34;}&#34; - &gt; &#39;</span> <span style="color:#e6db74">${</span>output_prefix<span style="color:#e6db74">}</span><span style="color:#e6db74">&#39;.{}.tsv&#39;</span> ::: <span style="color:#e6db74">${</span>contigs<span style="color:#e6db74">}</span>
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>    order<span style="color:#f92672">=</span><span style="color:#e6db74">`</span>echo $contigs | tr <span style="color:#e6db74">&#39; &#39;</span> <span style="color:#e6db74">&#39;\n&#39;</span> | awk -v <span style="color:#e6db74">&#34;prefix=</span><span style="color:#e6db74">${</span>output_prefix<span style="color:#e6db74">}</span><span style="color:#e6db74">&#34;</span> <span style="color:#e6db74">&#39;{ print prefix &#34;.&#34; $0 &#34;.tsv&#34; }&#39;</span><span style="color:#e6db74">`</span>
+</span></span><span style="display:flex;"><span>    cat <span style="color:#e6db74">${</span>order<span style="color:#e6db74">}</span> | <span style="color:#ae81ff">\
+</span></span></span><span style="display:flex;"><span>    grep <span style="color:#e6db74">&#39;CN&#39;</span> | <span style="color:#ae81ff">\
+</span></span></span><span style="display:flex;"><span>    awk <span style="color:#e6db74">&#39;NR == 1 &amp;&amp; /Discordance/ { print } NR &gt; 1 &amp;&amp; $0 !~ /Discordance/ { print }&#39;</span> | <span style="color:#ae81ff">\
+</span></span></span><span style="display:flex;"><span>    awk <span style="color:#e6db74">&#39;{ gsub(&#34;(# |\\[[0-9]+\\])&#34;,&#34;&#34;, $0); gsub(&#34; &#34;,&#34;_&#34;, $0); print }&#39;</span> | <span style="color:#ae81ff">\
+</span></span></span><span style="display:flex;"><span>    cut -f 2-7 | datamash --header-in --sort --group<span style="color:#f92672">=</span>Sample_i,Sample_j sum Discordance  sum Number_of_sites | <span style="color:#ae81ff">\
+</span></span></span><span style="display:flex;"><span>    cat &lt;<span style="color:#f92672">(</span>echo -e <span style="color:#e6db74">&#34;sample_i\tsample_j\tdiscordance\tnumber_of_sites&#34;</span><span style="color:#f92672">)</span> - | <span style="color:#ae81ff">\
+</span></span></span><span style="display:flex;"><span>    awk <span style="color:#e6db74">&#39;NR == 1 { print $0 &#34;\tconcordance&#34; } NR &gt; 1 &amp;&amp; $4 == 0 { print $0 &#34;\t&#34; } NR &gt; 1 &amp;&amp; $4 &gt; 0 { print $0 &#34;\t&#34; ($4-$3)/$4 }&#39;</span>
+</span></span><span style="display:flex;"><span>    rm <span style="color:#e6db74">${</span>order<span style="color:#e6db74">}</span>
+</span></span><span style="display:flex;"><span><span style="color:#f92672">}</span>
+</span></span></code></pre></div><h3 id="usage">Usage</h3>
+<p>The function <code>vcf_chromosomes</code> extracts chromosome names from a VCF file using bcftools. Parallelization occurs across chromosomes.</p>
 <h3 id="parallel_bcftools_merge"><code>parallel_bcftools_merge</code></h3>
-<p><code>parallel_bcftools_merge</code> is run very similar to <code>bcftools merge</code>. The only difference is that you have to pipe it into bcftools to change it to the appropriate output. For example:</p>
-<div class="highlight"><pre style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4"><code class="language-bash" data-lang="bash">parallel_bcftools_merge -m all <span style="color:#e6db74">`</span>ls *list_of_bcffiles<span style="color:#e6db74">`</span> | bcftools view -O z &gt; merged_vcf.vcf.gz
-</code></pre></div><p>The <code>parallel_bcftools_merge</code> function will generate a temporary vcf for every chromosome. You can use all flags except for <code>-O</code> with this function.</p>
+<p><code>parallel_bcftools_merge</code> is run very similarly to <code>bcftools merge</code>. The only difference is that you have to pipe it into bcftools to change it to the appropriate output. For example:</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-bash" data-lang="bash"><span style="display:flex;"><span>parallel_bcftools_merge -m all <span style="color:#e6db74">`</span>ls *list_of_bcffiles<span style="color:#e6db74">`</span> | bcftools view -O z &gt; merged_vcf.vcf.gz
+</span></span></code></pre></div><p>The <code>parallel_bcftools_merge</code> function will generate a temporary VCF for every chromosome. You can use all flags except for <code>-O</code> with this function.</p>
 <h3 id="parallel_bcftools_gtcheck"><code>parallel_bcftools_gtcheck</code></h3>
-<p><code>parallel_bcftools_gtcheck</code> should not be used with <code>--all-sites</code>, or <code>--plot</code>. I recommend using this function with <code>-H</code> and <code>-G 1</code> to calculate the absolute number of differences in terms of homozygous calls between samples. Also, this function requires datamash (on OSX, install with <code>brew install datamash</code>)</p>
-<p>The output file is slightly different than what bcftools normally outputs. In general, I use this function specifically to calculate conocordance between individual fastq runs - like this:</p>
-<div class="highlight"><pre style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4"><code class="language-bash" data-lang="bash">parallel_bcftools_gtchek -H -G <span style="color:#ae81ff">1</span> union_samples.vcf.gz &gt; concordance.tsv
-</code></pre></div><p>This parallelized version generates concordances for each chromosome and then merges the results together using datamash. Output looks like this:</p>
+<p><code>parallel_bcftools_gtcheck</code> should not be used with <code>--all-sites</code> or <code>--plot</code>. I recommend using this function with <code>-H</code> and <code>-G 1</code> to calculate the absolute number of differences in terms of homozygous calls between samples. Also, this function requires datamash (on macOS, install with <code>brew install datamash</code>).</p>
+<p>The output file is slightly different than what bcftools normally outputs. In general, I use this function specifically to calculate concordance between individual FASTQ runs, like this:</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-bash" data-lang="bash"><span style="display:flex;"><span>parallel_bcftools_gtchek -H -G <span style="color:#ae81ff">1</span> union_samples.vcf.gz &gt; concordance.tsv
+</span></span></code></pre></div><p>This parallelized version generates concordances for each chromosome and then merges the results together using datamash. Output looks like this:</p>
 <table>
-<thead>
-<tr>
-<th align="left">sample_i</th>
-<th align="left">sample_j</th>
-<th align="right">discordance</th>
-<th align="right">number_of_sites</th>
-<th align="right">concordance</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td align="left">BGI2-RET1-ED3049</td>
-<td align="left">BGI1-RET1-ED3049</td>
-<td align="right">927</td>
-<td align="right">2344043</td>
-<td align="right">0.999605</td>
-</tr>
-<tr>
-<td align="left">BGI1-RET1-CB4856</td>
-<td align="left">BGI1-RET1-CB4852</td>
-<td align="right">144484</td>
-<td align="right">2171694</td>
-<td align="right">0.933469</td>
-</tr>
-<tr>
-<td align="left">BGI1-RET1-CX11315</td>
-<td align="left">BGI1-RET1-CB4852</td>
-<td align="right">106964</td>
-<td align="right">2721950</td>
-<td align="right">0.960703</td>
-</tr>
-<tr>
-<td align="left">BGI1-RET1-CX11315</td>
-<td align="left">BGI1-RET1-CB4856</td>
-<td align="right">137200</td>
-<td align="right">2059983</td>
-<td align="right">0.933398</td>
-</tr>
-<tr>
-<td align="left">BGI1-RET1-DL238</td>
-<td align="left">BGI1-RET1-CB4852</td>
-<td align="right">148217</td>
-<td align="right">2097343</td>
-<td align="right">0.929331</td>
-</tr>
-<tr>
-<td align="left">BGI1-RET1-DL238</td>
-<td align="left">BGI1-RET1-CB4856</td>
-<td align="right">124132</td>
-<td align="right">1803664</td>
-<td align="right">0.931178</td>
-</tr>
-<tr>
-<td align="left">BGI1-RET1-DL238</td>
-<td align="left">BGI1-RET1-CX11315</td>
-<td align="right">146580</td>
-<td align="right">1996802</td>
-<td align="right">0.926593</td>
-</tr>
-</tbody>
+	<thead>
+			<tr>
+					<th style="text-align: left">sample_i</th>
+					<th style="text-align: left">sample_j</th>
+					<th style="text-align: right">discordance</th>
+					<th style="text-align: right">number_of_sites</th>
+					<th style="text-align: right">concordance</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td style="text-align: left">BGI2-RET1-ED3049</td>
+					<td style="text-align: left">BGI1-RET1-ED3049</td>
+					<td style="text-align: right">927</td>
+					<td style="text-align: right">2344043</td>
+					<td style="text-align: right">0.999605</td>
+			</tr>
+			<tr>
+					<td style="text-align: left">BGI1-RET1-CB4856</td>
+					<td style="text-align: left">BGI1-RET1-CB4852</td>
+					<td style="text-align: right">144484</td>
+					<td style="text-align: right">2171694</td>
+					<td style="text-align: right">0.933469</td>
+			</tr>
+			<tr>
+					<td style="text-align: left">BGI1-RET1-CX11315</td>
+					<td style="text-align: left">BGI1-RET1-CB4852</td>
+					<td style="text-align: right">106964</td>
+					<td style="text-align: right">2721950</td>
+					<td style="text-align: right">0.960703</td>
+			</tr>
+			<tr>
+					<td style="text-align: left">BGI1-RET1-CX11315</td>
+					<td style="text-align: left">BGI1-RET1-CB4856</td>
+					<td style="text-align: right">137200</td>
+					<td style="text-align: right">2059983</td>
+					<td style="text-align: right">0.933398</td>
+			</tr>
+			<tr>
+					<td style="text-align: left">BGI1-RET1-DL238</td>
+					<td style="text-align: left">BGI1-RET1-CB4852</td>
+					<td style="text-align: right">148217</td>
+					<td style="text-align: right">2097343</td>
+					<td style="text-align: right">0.929331</td>
+			</tr>
+			<tr>
+					<td style="text-align: left">BGI1-RET1-DL238</td>
+					<td style="text-align: left">BGI1-RET1-CB4856</td>
+					<td style="text-align: right">124132</td>
+					<td style="text-align: right">1803664</td>
+					<td style="text-align: right">0.931178</td>
+			</tr>
+			<tr>
+					<td style="text-align: left">BGI1-RET1-DL238</td>
+					<td style="text-align: left">BGI1-RET1-CX11315</td>
+					<td style="text-align: right">146580</td>
+					<td style="text-align: right">1996802</td>
+					<td style="text-align: right">0.926593</td>
+			</tr>
+	</tbody>
 </table>
 </div>
   
@@ -253,7 +323,7 @@ PARALLEL_CORES<span style="color:#f92672">=</span><span style="color:#ae81ff">6<
   <p class="mb0 mt2 next_prev">
   ← <a href="https://www.danielecook.com/an-alfred-workflow-for-generating-markdown-tables-from-your-clipboard/">prev post</a>
   &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
-  <a href="https://www.danielecook.com/automatically-construct-/-infer-/-sense-bigquery-schema/">next post</a> →
+  <a href="https://www.danielecook.com/automatically-construct-infer-sense-bigquery-schema/">next post</a> →
   </p>
 </div>
 
@@ -261,15 +331,15 @@ PARALLEL_CORES<span style="color:#f92672">=</span><span style="color:#ae81ff">6<
 
   <div class='cb'></div>
 <footer class="content-width mt3 mb4 f6 center ph3 gray tc tl-l">
-    <a href="http://creativecommons.org/licenses/by/3.0/deed.en_US" class='cc'>CC</a>
+    <a href="https://creativecommons.org/licenses/by-sa/4.0/" class='cc' title="Creative Commons Attribution-ShareAlike 4.0 International License">CC</a>
     <br /><br />
 </footer>
   
 
 
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/tocbot/4.4.2/tocbot.min.js"></script>
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/tocbot/4.4.2/tocbot.css">
+<script src="/vendor/tocbot/tocbot.min.d40d0ac62013e692bc18358b968815c91339211cf6df1da77dee2bd3db34b7fa.js" integrity="sha256-1A0KxiAT5pK8GDWLlogVyRM5IRz23x2nfe4r09s0t/o="></script>
+<link rel="stylesheet" href="/vendor/tocbot/tocbot.cd3374afed0e29a22fdb1a9e34d218c4d934a5627af88a8f19cd620e0573585d.css" integrity="sha256-zTN0r&#43;0OKaIv2xqeNNIYxNk0pWJ6&#43;IqPGc1iDgVzWF0=">
 <style>.is-active-link::before { background-color: var(--secondary-color); }</style>
 
 
@@ -323,7 +393,7 @@ if (document.getElementById("contents-list") !== null && document.getElementsByC
 
 
 
-  <script src='https://www.danielecook.com/js/instantclick.js' integrity="" data-no-instant></script>
+  <script src='/js/instantclick.bef6d6fc548b159f3ba2e041e0573beee74ec149a61f0dc5ba22239f80a6830d.js' integrity="sha256-vvbW/FSLFZ87ouBB4Fc77udOwUmmHw3FuiIjn4Cmgw0=" data-no-instant></script>
     <script data-no-instant>
 
     function utterances(index) {
@@ -344,20 +414,6 @@ if (document.getElementById("contents-list") !== null && document.getElementsByC
         utterances(location.pathname + location.search)
     });
 
-
-    (function (i, s, o, g, r, a, m) {
-        i['GoogleAnalyticsObject'] = r; i[r] = i[r] || function () {
-            (i[r].q = i[r].q || []).push(arguments)
-        }, i[r].l = 1 * new Date(); a = s.createElement(o),
-            m = s.getElementsByTagName(o)[0]; a.async = 1; a.src = g; m.parentNode.insertBefore(a, m)
-        })(window, document, 'script', 'https://www.google-analytics.com/analytics.js', 'ga');
-
-        ga('create', 'UA-39176354-1', 'auto');
-
-        InstantClick.on('change', function() {
-            ga('send', 'pageview', location.pathname + location.search);
-      });
-       
 
     InstantClick.init();
     </script>

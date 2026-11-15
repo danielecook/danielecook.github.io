@@ -9,9 +9,10 @@
   <meta content='Calculate Insert Size Metrics Faster - Daniel E. Cook' property='og:title' />
 
 
-<meta property="og:description" content="Picard tools is a great set of utilities by the Broad Institute for performing sequence analysis. however, some of the utilities run on the slower side.
+<meta property="og:description" content="Picard Tools is a great set of utilities by the Broad Institute for performing sequence analysis. However, some of the utilities run on the slower side.
 To speed things up, I created a new command: insert-size as part of seq-collection. The command runs much faster, owing in part to parallelization of insert-size calculations.
-insert-size does not operate in exactly the same way as picard CollectInsertSizeMetrics, but the results are very close." />
+
+insert-size does not operate in exactly the same way as Picard&rsquo;s CollectInsertSizeMetrics, but the results are very close." />
 <meta property="og:type" content="article" />
 <meta property="og:url" content="https://www.danielecook.com/calculate-insert-size-metrics-faster/" />
 
@@ -20,14 +21,19 @@ insert-size does not operate in exactly the same way as picard CollectInsertSize
 
 <meta property="article:modified_time" content="2020-01-29T00:00:00&#43;00:00"/>
 
+<meta property="og:site_name" content="Daniel E. Cook" />
 
 
 
 
+<meta property="article:section" content="posts" />
+
+  <meta property="article:tag" content="VCF" />
+  <meta property="article:tag" content="nim" />
+  <meta property="article:tag" content="seq-collection" />
 
 
-
-<meta name="generator" content="Hugo 0.69.1" />
+<meta name="generator" content="Hugo 0.170.0">
 
 <style type="text/css">/*https://coolors.co/afd5aa-f0f2ef-a69f98-3d3d3d-8c6057*/
 :root {
@@ -39,8 +45,8 @@ insert-size does not operate in exactly the same way as picard CollectInsertSize
   --background-color: #fff;
   --max-width: 850px;
 }</style>
-<link href='https://www.danielecook.com/css/tachyons.min.min.css' integrity="" rel="stylesheet" media="screen">
-<link href='https://www.danielecook.com/css/styles.min.css' integrity="" rel="stylesheet" media="screen">
+<link href='/css/tachyons.min.min.26bdac78ece02d33477c6e15098a92672062ca8c56e81dea8452cc0b5ea4c900.css' integrity="sha256-Jr2seOzgLTNHfG4VCYqSZyBiyoxW6B3qhFLMC16kyQA=" rel="stylesheet" media="screen">
+<link href='/css/styles.min.6f8a297dd167fd2f3a27bc7383f9a84d2da2303f66193ba841ceb6c5d6b3b315.css' integrity="sha256-b4opfdFn/S86J7xzg/moTS2iMD9mGTuoQc62xdazsxU=" rel="stylesheet" media="screen">
 
 
 <link rel="icon" 
@@ -87,49 +93,49 @@ type="image/x-icon"/>
     
   </p>
   
-  <div class="lh-copy post-content"><p>Picard tools is a great set of utilities by the Broad Institute for performing sequence analysis. however, some of the utilities run on the slower side.</p>
+  <div class="lh-copy post-content"><p>Picard Tools is a great set of utilities by the Broad Institute for performing sequence analysis. However, some of the utilities run on the slower side.</p>
 <p>To speed things up, I created a new command: <code>insert-size</code> as part of <a href="https://www.github.com/danielecook/seq-collection">seq-collection</a>. The command runs much faster, owing in part to parallelization of insert-size calculations.</p>
 <p><img src="/insert-size-benchmark.png" alt=""></p>
-<p><code>insert-size</code> does not operate in exactly the same way as picard <code>CollectInsertSizeMetrics</code>, but the results are very close.</p>
+<p><code>insert-size</code> does not operate in exactly the same way as Picard&rsquo;s <code>CollectInsertSizeMetrics</code>, but the results are very close.</p>
 <p><img src="/insert_size_compare.png" alt=""></p>
-<p><code>insert-size</code> has some nice advantages over picard. The output is a lot more interpretable and parsable than standard picard output.</p>
+<p><code>insert-size</code> has some nice advantages over Picard. The output is a lot more interpretable and parsable than standard Picard output.</p>
 <p>For example, if you run:</p>
-<div class="highlight"><pre style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4"><code class="language-bash" data-lang="bash">sc insert-size --basename --header tests/data/test.bam
-</code></pre></div><p>The outputted table will be:</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-bash" data-lang="bash"><span style="display:flex;"><span>sc insert-size --basename --header tests/data/test.bam
+</span></span></code></pre></div><p>The outputted table will be:</p>
 <table>
-<thead>
-<tr>
-<th align="right">median</th>
-<th align="right">mean</th>
-<th align="right">std_dev</th>
-<th align="right">min</th>
-<th align="right">percentile_99.5</th>
-<th align="right">max_all</th>
-<th align="right">n_reads</th>
-<th align="right">n_accept</th>
-<th align="right">n_use</th>
-<th align="left">sample</th>
-<th align="left">basename</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td align="right">179</td>
-<td align="right">176.5</td>
-<td align="right">63.954</td>
-<td align="right">38</td>
-<td align="right">358</td>
-<td align="right">359</td>
-<td align="right">237</td>
-<td align="right">101</td>
-<td align="right">100</td>
-<td align="left">AB1</td>
-<td align="left">test.bam</td>
-</tr>
-</tbody>
+	<thead>
+			<tr>
+					<th style="text-align: right">median</th>
+					<th style="text-align: right">mean</th>
+					<th style="text-align: right">std_dev</th>
+					<th style="text-align: right">min</th>
+					<th style="text-align: right">percentile_99.5</th>
+					<th style="text-align: right">max_all</th>
+					<th style="text-align: right">n_reads</th>
+					<th style="text-align: right">n_accept</th>
+					<th style="text-align: right">n_use</th>
+					<th style="text-align: left">sample</th>
+					<th style="text-align: left">basename</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td style="text-align: right">179</td>
+					<td style="text-align: right">176.5</td>
+					<td style="text-align: right">63.954</td>
+					<td style="text-align: right">38</td>
+					<td style="text-align: right">358</td>
+					<td style="text-align: right">359</td>
+					<td style="text-align: right">237</td>
+					<td style="text-align: right">101</td>
+					<td style="text-align: right">100</td>
+					<td style="text-align: left">AB1</td>
+					<td style="text-align: left">test.bam</td>
+			</tr>
+	</tbody>
 </table>
-<p>You can also output the distribution of insert-sizes by count by specifying the <code>--dist=&lt;filename&gt;</code> argument.</p>
-<p><a href="https://github.com/danielecook/seq-collection">seq-collection</a> (<strong>sc</strong>) is a set of tools written in <a href="https://nim-lang.org/">nim</a> and using the fantastic <a href="https://github.com/brentp/hts-nim">hts-nim</a> package.</p>
+<p>You can also output the distribution of insert sizes by count by specifying the <code>--dist=&lt;filename&gt;</code> argument.</p>
+<p><a href="https://github.com/danielecook/seq-collection">seq-collection</a> (<strong>sc</strong>) is a set of tools written in <a href="https://nim-lang.org/">Nim</a> and using the fantastic <a href="https://github.com/brentp/hts-nim">hts-nim</a> package.</p>
 </div>
   
         <div id='comments'></div>
@@ -161,7 +167,7 @@ type="image/x-icon"/>
 
   <div class='cb'></div>
 <footer class="content-width mt3 mb4 f6 center ph3 gray tc tl-l">
-    <a href="http://creativecommons.org/licenses/by/3.0/deed.en_US" class='cc'>CC</a>
+    <a href="https://creativecommons.org/licenses/by-sa/4.0/" class='cc' title="Creative Commons Attribution-ShareAlike 4.0 International License">CC</a>
     <br /><br />
 </footer>
   
@@ -208,7 +214,7 @@ function topFunction() {
 
 
 
-  <script src='https://www.danielecook.com/js/instantclick.js' integrity="" data-no-instant></script>
+  <script src='/js/instantclick.bef6d6fc548b159f3ba2e041e0573beee74ec149a61f0dc5ba22239f80a6830d.js' integrity="sha256-vvbW/FSLFZ87ouBB4Fc77udOwUmmHw3FuiIjn4Cmgw0=" data-no-instant></script>
     <script data-no-instant>
 
     function utterances(index) {
@@ -229,20 +235,6 @@ function topFunction() {
         utterances(location.pathname + location.search)
     });
 
-
-    (function (i, s, o, g, r, a, m) {
-        i['GoogleAnalyticsObject'] = r; i[r] = i[r] || function () {
-            (i[r].q = i[r].q || []).push(arguments)
-        }, i[r].l = 1 * new Date(); a = s.createElement(o),
-            m = s.getElementsByTagName(o)[0]; a.async = 1; a.src = g; m.parentNode.insertBefore(a, m)
-        })(window, document, 'script', 'https://www.google-analytics.com/analytics.js', 'ga');
-
-        ga('create', 'UA-39176354-1', 'auto');
-
-        InstantClick.on('change', function() {
-            ga('send', 'pageview', location.pathname + location.search);
-      });
-       
 
     InstantClick.init();
     </script>

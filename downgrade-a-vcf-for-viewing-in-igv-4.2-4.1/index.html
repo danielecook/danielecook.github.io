@@ -9,8 +9,10 @@
   <meta content='Downgrade a VCF for viewing in IGV (4.2 &gt; 4.1) - Daniel E. Cook' property='og:title' />
 
 
-<meta property="og:description" content="Update: You probably no longer need this (2019-06-24) If you are using up to date software then you probably do not need to worry about downgrading a VCF file.
-Original Post (2014-12-15) If you are using the new version of bcftools, and you frequently use IGV to view variants you may have run into issues loading the file in IGV. IGV currently does not support VCF version 4.2. However, I’ve been able to tweak the headers of newer VCF files to allow these variants to be viewable in IGV again." />
+<meta property="og:description" content="Update: You probably no longer need this (2019-06-24)
+If you are using up-to-date software, then you probably do not need to worry about downgrading a VCF file.
+Original Post (2014-12-15)
+If you are using the new version of bcftools, and you frequently use IGV to view variants, you may have run into issues loading the file in IGV. IGV currently does not support VCF version 4.2. However, I’ve been able to tweak the headers of newer VCF files to allow these variants to be viewable in IGV again." />
 <meta property="og:type" content="article" />
 <meta property="og:url" content="https://www.danielecook.com/downgrade-a-vcf-for-viewing-in-igv-4.2-4.1/" />
 
@@ -19,14 +21,18 @@ Original Post (2014-12-15) If you are using the new version of bcftools, and you
 
 <meta property="article:modified_time" content="2014-12-15T00:00:00&#43;00:00"/>
 
+<meta property="og:site_name" content="Daniel E. Cook" />
 
 
 
 
+<meta property="article:section" content="posts" />
+
+  <meta property="article:tag" content="gist" />
+  <meta property="article:tag" content="vcf" />
 
 
-
-<meta name="generator" content="Hugo 0.69.1" />
+<meta name="generator" content="Hugo 0.170.0">
 
 <style type="text/css">/*https://coolors.co/afd5aa-f0f2ef-a69f98-3d3d3d-8c6057*/
 :root {
@@ -38,8 +44,8 @@ Original Post (2014-12-15) If you are using the new version of bcftools, and you
   --background-color: #fff;
   --max-width: 850px;
 }</style>
-<link href='https://www.danielecook.com/css/tachyons.min.min.css' integrity="" rel="stylesheet" media="screen">
-<link href='https://www.danielecook.com/css/styles.min.css' integrity="" rel="stylesheet" media="screen">
+<link href='/css/tachyons.min.min.26bdac78ece02d33477c6e15098a92672062ca8c56e81dea8452cc0b5ea4c900.css' integrity="sha256-Jr2seOzgLTNHfG4VCYqSZyBiyoxW6B3qhFLMC16kyQA=" rel="stylesheet" media="screen">
+<link href='/css/styles.min.6f8a297dd167fd2f3a27bc7383f9a84d2da2303f66193ba841ceb6c5d6b3b315.css' integrity="sha256-b4opfdFn/S86J7xzg/moTS2iMD9mGTuoQc62xdazsxU=" rel="stylesheet" media="screen">
 
 
 <link rel="icon" 
@@ -87,29 +93,28 @@ type="image/x-icon"/>
   </p>
   
   <div class="lh-copy post-content"><h2 id="update-you-probably-no-longer-need-this-2019-06-24">Update: You probably no longer need this (2019-06-24)</h2>
-<p>If you are using up to date software then you probably do not need to worry about downgrading a VCF file.</p>
+<p>If you are using up-to-date software, then you probably do not need to worry about downgrading a VCF file.</p>
 <h2 id="original-post-2014-12-15">Original Post (2014-12-15)</h2>
-<p>If you are using the new version of bcftools, and you frequently use IGV to view variants you may have run into issues loading the file in IGV. IGV currently does not support VCF version 4.2. However, I’ve been able to tweak the headers of newer VCF files to allow these variants to be viewable in IGV again.</p>
+<p>If you are using the new version of bcftools, and you frequently use IGV to view variants, you may have run into issues loading the file in IGV. IGV currently does not support VCF version 4.2. However, I’ve been able to tweak the headers of newer VCF files to allow these variants to be viewable in IGV again.</p>
 <p>All you have to do is revert the version number in the first line and replace a few characters IGV does not like. Below is a bash function that will do this – saving any inputted VCF as <code>{vcf_filename}.dg.vcf.gz</code>. The script also indexes the file making it ready for use.</p>
-<div class="highlight"><pre style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4"><code class="language-bash" data-lang="bash"><span style="color:#75715e"># If you are trying to view VCF 4.2 files in IGV - you may run into issues. This function might help you.</span>
-<span style="color:#75715e"># This script will:</span>
-<span style="color:#75715e"># 1. Rename the file as version 4.1</span>
-<span style="color:#75715e"># 2. Replace parentheses in the INFO lines (IGV doesn&#39;t like these!)</span>
-
-<span style="color:#66d9ef">function</span> vcf_downgrade<span style="color:#f92672">()</span> <span style="color:#f92672">{</span>
-  outfile<span style="color:#f92672">=</span><span style="color:#e6db74">${</span>1/.bcf/<span style="color:#e6db74">}</span>
-  outfile<span style="color:#f92672">=</span><span style="color:#e6db74">${</span>outfile/.gz/<span style="color:#e6db74">}</span>
-  outfile<span style="color:#f92672">=</span><span style="color:#e6db74">${</span>outfile/.vcf/<span style="color:#e6db74">}</span>
-  bcftools view --max-alleles <span style="color:#ae81ff">2</span> -O v $1 | <span style="color:#ae81ff">\
-</span><span style="color:#ae81ff"></span>  sed <span style="color:#e6db74">&#34;s/##fileformat=VCFv4.2/##fileformat=VCFv4.1/&#34;</span> | <span style="color:#ae81ff">\
-</span><span style="color:#ae81ff"></span>  sed <span style="color:#e6db74">&#34;s/(//&#34;</span> | <span style="color:#ae81ff">\
-</span><span style="color:#ae81ff"></span>  sed <span style="color:#e6db74">&#34;s/)//&#34;</span> | <span style="color:#ae81ff">\
-</span><span style="color:#ae81ff"></span>  sed <span style="color:#e6db74">&#34;s/,Version=\&#34;3\&#34;&gt;/&gt;/&#34;</span> | <span style="color:#ae81ff">\
-</span><span style="color:#ae81ff"></span>  bcftools view -O z &gt; <span style="color:#e6db74">${</span>outfile<span style="color:#e6db74">}</span>.dg.vcf.gz
-  tabix <span style="color:#e6db74">${</span>outfile<span style="color:#e6db74">}</span>.dg.vcf.gz
-<span style="color:#f92672">}</span>
-
-</code></pre></div></div>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-bash" data-lang="bash"><span style="display:flex;"><span><span style="color:#75715e"># If you are trying to view VCF 4.2 files in IGV - you may run into issues. This function might help you.</span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e"># This script will:</span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e"># 1. Rename the file as version 4.1</span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e"># 2. Replace parentheses in the INFO lines (IGV doesn&#39;t like these!)</span>
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">function</span> vcf_downgrade<span style="color:#f92672">()</span> <span style="color:#f92672">{</span>
+</span></span><span style="display:flex;"><span>  outfile<span style="color:#f92672">=</span><span style="color:#e6db74">${</span>1/.bcf/<span style="color:#e6db74">}</span>
+</span></span><span style="display:flex;"><span>  outfile<span style="color:#f92672">=</span><span style="color:#e6db74">${</span>outfile/.gz/<span style="color:#e6db74">}</span>
+</span></span><span style="display:flex;"><span>  outfile<span style="color:#f92672">=</span><span style="color:#e6db74">${</span>outfile/.vcf/<span style="color:#e6db74">}</span>
+</span></span><span style="display:flex;"><span>  bcftools view --max-alleles <span style="color:#ae81ff">2</span> -O v $1 | <span style="color:#ae81ff">\
+</span></span></span><span style="display:flex;"><span>  sed <span style="color:#e6db74">&#34;s/##fileformat=VCFv4.2/##fileformat=VCFv4.1/&#34;</span> | <span style="color:#ae81ff">\
+</span></span></span><span style="display:flex;"><span>  sed <span style="color:#e6db74">&#34;s/(//&#34;</span> | <span style="color:#ae81ff">\
+</span></span></span><span style="display:flex;"><span>  sed <span style="color:#e6db74">&#34;s/)//&#34;</span> | <span style="color:#ae81ff">\
+</span></span></span><span style="display:flex;"><span>  sed <span style="color:#e6db74">&#34;s/,Version=\&#34;3\&#34;&gt;/&gt;/&#34;</span> | <span style="color:#ae81ff">\
+</span></span></span><span style="display:flex;"><span>  bcftools view -O z &gt; <span style="color:#e6db74">${</span>outfile<span style="color:#e6db74">}</span>.dg.vcf.gz
+</span></span><span style="display:flex;"><span>  tabix <span style="color:#e6db74">${</span>outfile<span style="color:#e6db74">}</span>.dg.vcf.gz
+</span></span><span style="display:flex;"><span><span style="color:#f92672">}</span>
+</span></span></code></pre></div></div>
   
         <div id='comments'></div>
   
@@ -132,7 +137,7 @@ type="image/x-icon"/>
 <a id="scroll-to-top" class="f6 o-0 link br2 ph2 pv1 mb1 bg-main-color pointer" onclick="topFunction()" style="color: #fff; visibility: hidden; display: none; transition: opacity .5s, visibility .5s;" title="back to top">back to top</a>
 <br>
   <p class="mb0 mt2 next_prev">
-  ← <a href="https://www.danielecook.com/rename-samples-within-a-vcf/bcf/">prev post</a>
+  ← <a href="https://www.danielecook.com/rename-samples-within-a-vcf-bcf/">prev post</a>
   &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
   <a href="https://www.danielecook.com/aggregate-fastqc-reports/">next post</a> →
   </p>
@@ -142,15 +147,15 @@ type="image/x-icon"/>
 
   <div class='cb'></div>
 <footer class="content-width mt3 mb4 f6 center ph3 gray tc tl-l">
-    <a href="http://creativecommons.org/licenses/by/3.0/deed.en_US" class='cc'>CC</a>
+    <a href="https://creativecommons.org/licenses/by-sa/4.0/" class='cc' title="Creative Commons Attribution-ShareAlike 4.0 International License">CC</a>
     <br /><br />
 </footer>
   
 
 
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/tocbot/4.4.2/tocbot.min.js"></script>
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/tocbot/4.4.2/tocbot.css">
+<script src="/vendor/tocbot/tocbot.min.d40d0ac62013e692bc18358b968815c91339211cf6df1da77dee2bd3db34b7fa.js" integrity="sha256-1A0KxiAT5pK8GDWLlogVyRM5IRz23x2nfe4r09s0t/o="></script>
+<link rel="stylesheet" href="/vendor/tocbot/tocbot.cd3374afed0e29a22fdb1a9e34d218c4d934a5627af88a8f19cd620e0573585d.css" integrity="sha256-zTN0r&#43;0OKaIv2xqeNNIYxNk0pWJ6&#43;IqPGc1iDgVzWF0=">
 <style>.is-active-link::before { background-color: var(--secondary-color); }</style>
 
 
@@ -204,7 +209,7 @@ if (document.getElementById("contents-list") !== null && document.getElementsByC
 
 
 
-  <script src='https://www.danielecook.com/js/instantclick.js' integrity="" data-no-instant></script>
+  <script src='/js/instantclick.bef6d6fc548b159f3ba2e041e0573beee74ec149a61f0dc5ba22239f80a6830d.js' integrity="sha256-vvbW/FSLFZ87ouBB4Fc77udOwUmmHw3FuiIjn4Cmgw0=" data-no-instant></script>
     <script data-no-instant>
 
     function utterances(index) {
@@ -225,20 +230,6 @@ if (document.getElementById("contents-list") !== null && document.getElementsByC
         utterances(location.pathname + location.search)
     });
 
-
-    (function (i, s, o, g, r, a, m) {
-        i['GoogleAnalyticsObject'] = r; i[r] = i[r] || function () {
-            (i[r].q = i[r].q || []).push(arguments)
-        }, i[r].l = 1 * new Date(); a = s.createElement(o),
-            m = s.getElementsByTagName(o)[0]; a.async = 1; a.src = g; m.parentNode.insertBefore(a, m)
-        })(window, document, 'script', 'https://www.google-analytics.com/analytics.js', 'ga');
-
-        ga('create', 'UA-39176354-1', 'auto');
-
-        InstantClick.on('change', function() {
-            ga('send', 'pageview', location.pathname + location.search);
-      });
-       
 
     InstantClick.init();
     </script>

@@ -9,7 +9,7 @@
   <meta content='An R Function for Opening a dataframe in Excel (Mac Only) - Daniel E. Cook' property='og:title' />
 
 
-<meta property="og:description" content="The dataframe viewer in Rstudio can be slow or unresponsive, and at times truncates the content within or the number of columns on large datasets. I want to be able to see the full columns and to be able to arrange and filter simultaneously. Although you can do this in R programmatically sometimes its easier and quicker to use Excel. The function below can be used to open a dataframe in Microsoft Excel." />
+<meta property="og:description" content="The dataframe viewer in RStudio can be slow or unresponsive, and at times truncates the content within or the number of columns on large datasets. I want to be able to see the full columns and to be able to arrange and filter simultaneously. Although you can do this in R programmatically, sometimes it&rsquo;s easier and quicker to use Excel. The function below can be used to open a dataframe in Microsoft Excel." />
 <meta property="og:type" content="article" />
 <meta property="og:url" content="https://www.danielecook.com/an-r-function-for-opening-a-dataframe-in-excel-mac-only/" />
 
@@ -18,14 +18,18 @@
 
 <meta property="article:modified_time" content="2014-02-18T00:00:00&#43;00:00"/>
 
+<meta property="og:site_name" content="Daniel E. Cook" />
 
 
 
 
+<meta property="article:section" content="posts" />
+
+  <meta property="article:tag" content="excel" />
+  <meta property="article:tag" content="R" />
 
 
-
-<meta name="generator" content="Hugo 0.69.1" />
+<meta name="generator" content="Hugo 0.170.0">
 
 <style type="text/css">/*https://coolors.co/afd5aa-f0f2ef-a69f98-3d3d3d-8c6057*/
 :root {
@@ -37,8 +41,8 @@
   --background-color: #fff;
   --max-width: 850px;
 }</style>
-<link href='https://www.danielecook.com/css/tachyons.min.min.css' integrity="" rel="stylesheet" media="screen">
-<link href='https://www.danielecook.com/css/styles.min.css' integrity="" rel="stylesheet" media="screen">
+<link href='/css/tachyons.min.min.26bdac78ece02d33477c6e15098a92672062ca8c56e81dea8452cc0b5ea4c900.css' integrity="sha256-Jr2seOzgLTNHfG4VCYqSZyBiyoxW6B3qhFLMC16kyQA=" rel="stylesheet" media="screen">
+<link href='/css/styles.min.6f8a297dd167fd2f3a27bc7383f9a84d2da2303f66193ba841ceb6c5d6b3b315.css' integrity="sha256-b4opfdFn/S86J7xzg/moTS2iMD9mGTuoQc62xdazsxU=" rel="stylesheet" media="screen">
 
 
 <link rel="icon" 
@@ -85,25 +89,25 @@ type="image/x-icon"/>
     
   </p>
   
-  <div class="lh-copy post-content"><p>The dataframe viewer in <a href="http://www.rstudio.com/">Rstudio</a> can be slow or unresponsive, and at times truncates the content within or the number of columns on large datasets. I want to be able to see the full columns and to be able to arrange and filter simultaneously. Although you can do this in R programmatically sometimes its easier and quicker to use Excel. The function below can be used to open a dataframe in Microsoft Excel.</p>
+  <div class="lh-copy post-content"><p>The dataframe viewer in <a href="http://www.rstudio.com/">RStudio</a> can be slow or unresponsive, and at times truncates the content within or the number of columns on large datasets. I want to be able to see the full columns and to be able to arrange and filter simultaneously. Although you can do this in R programmatically, sometimes it&rsquo;s easier and quicker to use Excel. The function below can be used to open a dataframe in Microsoft Excel.</p>
 <p>This may be worth sticking in your <code>.RProfile</code> so it is always available.</p>
-<div class="highlight"><pre style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4"><code class="language-R" data-lang="R">excel <span style="color:#f92672">&lt;-</span> <span style="color:#a6e22e">function</span>(df) {
-  f <span style="color:#f92672">&lt;-</span> <span style="color:#a6e22e">paste0</span>(<span style="color:#a6e22e">tempdir</span>(),
-              <span style="color:#e6db74">&#39;/&#39;</span>,
-              <span style="color:#a6e22e">make.names</span>(<span style="color:#a6e22e">deparse</span>(<span style="color:#a6e22e">substitute</span>(df))),
-              <span style="color:#e6db74">&#39;.&#39;</span>,
-              <span style="color:#a6e22e">paste0</span>(<span style="color:#a6e22e">sample</span>(<span style="color:#66d9ef">letters</span>)[1<span style="color:#f92672">:</span><span style="color:#ae81ff">5</span>],collapse<span style="color:#f92672">=</span><span style="color:#e6db74">&#34;&#34;</span>),
-              <span style="color:#e6db74">&#39;.csv&#39;</span>)
-  <span style="color:#a6e22e">write.csv</span>(df,f)
-  <span style="color:#a6e22e">system</span>(<span style="color:#a6e22e">sprintf</span>(<span style="color:#e6db74">&#34;open -a &#39;Microsoft Excel&#39; %s&#34;</span>,f))
-}
-</code></pre></div><p>To use, just type:</p>
-<div class="highlight"><pre style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4"><code class="language-R" data-lang="R"><span style="color:#a6e22e">excel</span>(dataframe)
-
-<span style="color:#75715e"># Or pipe in using dplyr</span>
-
-df <span style="color:#f92672">%&gt;%</span> <span style="color:#a6e22e">excel</span>()
-</code></pre></div><p>Microsoft Excel will open with the dataframe that has been passed.</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-R" data-lang="R"><span style="display:flex;"><span>excel <span style="color:#f92672">&lt;-</span> <span style="color:#66d9ef">function</span>(df) {
+</span></span><span style="display:flex;"><span>  f <span style="color:#f92672">&lt;-</span> <span style="color:#a6e22e">paste0</span>(<span style="color:#a6e22e">tempdir</span>(),
+</span></span><span style="display:flex;"><span>              <span style="color:#e6db74">&#39;/&#39;</span>,
+</span></span><span style="display:flex;"><span>              <span style="color:#a6e22e">make.names</span>(<span style="color:#a6e22e">deparse</span>(<span style="color:#a6e22e">substitute</span>(df))),
+</span></span><span style="display:flex;"><span>              <span style="color:#e6db74">&#39;.&#39;</span>,
+</span></span><span style="display:flex;"><span>              <span style="color:#a6e22e">paste0</span>(<span style="color:#a6e22e">sample</span>(<span style="color:#66d9ef">letters</span>)[1<span style="color:#f92672">:</span><span style="color:#ae81ff">5</span>],collapse<span style="color:#f92672">=</span><span style="color:#e6db74">&#34;&#34;</span>),
+</span></span><span style="display:flex;"><span>              <span style="color:#e6db74">&#39;.csv&#39;</span>)
+</span></span><span style="display:flex;"><span>  <span style="color:#a6e22e">write.csv</span>(df,f)
+</span></span><span style="display:flex;"><span>  <span style="color:#a6e22e">system</span>(<span style="color:#a6e22e">sprintf</span>(<span style="color:#e6db74">&#34;open -a &#39;Microsoft Excel&#39; %s&#34;</span>,f))
+</span></span><span style="display:flex;"><span>}
+</span></span></code></pre></div><p>To use, just type:</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-R" data-lang="R"><span style="display:flex;"><span><span style="color:#a6e22e">excel</span>(dataframe)
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e"># Or pipe in using dplyr</span>
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>df <span style="color:#f92672">%&gt;%</span> <span style="color:#a6e22e">excel</span>()
+</span></span></code></pre></div><p>Microsoft Excel will open with the dataframe that has been passed.</p>
 </div>
   
         <div id='comments'></div>
@@ -135,7 +139,7 @@ df <span style="color:#f92672">%&gt;%</span> <span style="color:#a6e22e">excel</
 
   <div class='cb'></div>
 <footer class="content-width mt3 mb4 f6 center ph3 gray tc tl-l">
-    <a href="http://creativecommons.org/licenses/by/3.0/deed.en_US" class='cc'>CC</a>
+    <a href="https://creativecommons.org/licenses/by-sa/4.0/" class='cc' title="Creative Commons Attribution-ShareAlike 4.0 International License">CC</a>
     <br /><br />
 </footer>
   
@@ -182,7 +186,7 @@ function topFunction() {
 
 
 
-  <script src='https://www.danielecook.com/js/instantclick.js' integrity="" data-no-instant></script>
+  <script src='/js/instantclick.bef6d6fc548b159f3ba2e041e0573beee74ec149a61f0dc5ba22239f80a6830d.js' integrity="sha256-vvbW/FSLFZ87ouBB4Fc77udOwUmmHw3FuiIjn4Cmgw0=" data-no-instant></script>
     <script data-no-instant>
 
     function utterances(index) {
@@ -203,20 +207,6 @@ function topFunction() {
         utterances(location.pathname + location.search)
     });
 
-
-    (function (i, s, o, g, r, a, m) {
-        i['GoogleAnalyticsObject'] = r; i[r] = i[r] || function () {
-            (i[r].q = i[r].q || []).push(arguments)
-        }, i[r].l = 1 * new Date(); a = s.createElement(o),
-            m = s.getElementsByTagName(o)[0]; a.async = 1; a.src = g; m.parentNode.insertBefore(a, m)
-        })(window, document, 'script', 'https://www.google-analytics.com/analytics.js', 'ga');
-
-        ga('create', 'UA-39176354-1', 'auto');
-
-        InstantClick.on('change', function() {
-            ga('send', 'pageview', location.pathname + location.search);
-      });
-       
 
     InstantClick.init();
     </script>

@@ -9,10 +9,20 @@
   <meta content='Aggregate FastQC Reports - Daniel E. Cook' property='og:title' />
 
 
-<meta property="og:description" content="Update: MultiQC (2019-06-21) After I originally published this script for aggregating FASTQC reports, MultiQC was published by Phil Ewels. MultiQC aggregates quality-control and other associated data from sequencing tools into an interactive report. Instead of the script below, you can simply run:
-# Run this command where your *_fastqc.zip files are multiqc . This will output a repor that looks like this:
+<meta property="og:description" content="Update: MultiQC (2019-06-21)
+After I originally published this script for aggregating FASTQC reports, MultiQC was published by Phil Ewels. MultiQC aggregates quality-control and other associated data from sequencing tools into an interactive report. Instead of the script below, you can simply run:
+# Run this command where your *_fastqc.zip files are
+multiqc .
+This will output a report that looks like this:
+
 Publication
- MultiQC: Summarize analysis results for multiple tools and samples in a single report Philip Ewels, Måns Magnusson, Sverker Lundin and Max Käller Bioinformatics (2016) doi: 10." />
+
+MultiQC: Summarize analysis results for multiple tools and samples in a single report 
+Philip Ewels, Måns Magnusson, Sverker Lundin and Max Käller 
+Bioinformatics (2016) 
+doi: 10.1093/bioinformatics/btw354 
+PMID: 27312411
+" />
 <meta property="og:type" content="article" />
 <meta property="og:url" content="https://www.danielecook.com/aggregate-fastqc-reports/" />
 
@@ -21,14 +31,19 @@ Publication
 
 <meta property="article:modified_time" content="2014-12-28T00:00:00&#43;00:00"/>
 
+<meta property="og:site_name" content="Daniel E. Cook" />
 
 
 
 
+<meta property="article:section" content="posts" />
+
+  <meta property="article:tag" content="bam" />
+  <meta property="article:tag" content="fastq" />
+  <meta property="article:tag" content="gist" />
 
 
-
-<meta name="generator" content="Hugo 0.69.1" />
+<meta name="generator" content="Hugo 0.170.0">
 
 <style type="text/css">/*https://coolors.co/afd5aa-f0f2ef-a69f98-3d3d3d-8c6057*/
 :root {
@@ -40,8 +55,8 @@ Publication
   --background-color: #fff;
   --max-width: 850px;
 }</style>
-<link href='https://www.danielecook.com/css/tachyons.min.min.css' integrity="" rel="stylesheet" media="screen">
-<link href='https://www.danielecook.com/css/styles.min.css' integrity="" rel="stylesheet" media="screen">
+<link href='/css/tachyons.min.min.26bdac78ece02d33477c6e15098a92672062ca8c56e81dea8452cc0b5ea4c900.css' integrity="sha256-Jr2seOzgLTNHfG4VCYqSZyBiyoxW6B3qhFLMC16kyQA=" rel="stylesheet" media="screen">
+<link href='/css/styles.min.6f8a297dd167fd2f3a27bc7383f9a84d2da2303f66193ba841ceb6c5d6b3b315.css' integrity="sha256-b4opfdFn/S86J7xzg/moTS2iMD9mGTuoQc62xdazsxU=" rel="stylesheet" media="screen">
 
 
 <link rel="icon" 
@@ -90,20 +105,20 @@ type="image/x-icon"/>
   
   <div class="lh-copy post-content"><h2 id="update-multiqc-2019-06-21">Update: MultiQC (2019-06-21)</h2>
 <p>After I originally published this script for aggregating FASTQC reports, <a href="https://multiqc.info">MultiQC</a> was published by <a href="https://github.com/ewels">Phil Ewels</a>. MultiQC aggregates quality-control and other associated data from sequencing tools into an interactive report. Instead of the script below, you can simply run:</p>
-<div class="highlight"><pre style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4"><code class="language-bash" data-lang="bash"><span style="color:#75715e"># Run this command where your *_fastqc.zip files are</span>
-multiqc .
-</code></pre></div><p>This will output a repor that looks like this:</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-bash" data-lang="bash"><span style="display:flex;"><span><span style="color:#75715e"># Run this command where your *_fastqc.zip files are</span>
+</span></span><span style="display:flex;"><span>multiqc .
+</span></span></code></pre></div><p>This will output a report that looks like this:</p>
 <p><img src="/multiqc.png" alt="multiqc screenshot"></p>
 <p><strong>Publication</strong></p>
 <blockquote>
-<p><strong>MultiQC: Summarize analysis results for multiple tools and samples in a single report</strong> <!-- raw HTML omitted -->
-<em>Philip Ewels, Måns Magnusson, Sverker Lundin and Max Käller</em> <!-- raw HTML omitted -->
-Bioinformatics (2016) <!-- raw HTML omitted -->
-doi: <a href="http://dx.doi.org/10.1093/bioinformatics/btw354">10.1093/bioinformatics/btw354</a> <!-- raw HTML omitted -->
+<p><strong>MultiQC: Summarize analysis results for multiple tools and samples in a single report</strong> <br/>
+<em>Philip Ewels, Måns Magnusson, Sverker Lundin and Max Käller</em> <br/>
+Bioinformatics (2016) <br/>
+doi: <a href="http://dx.doi.org/10.1093/bioinformatics/btw354">10.1093/bioinformatics/btw354</a> <br/>
 PMID: <a href="http://www.ncbi.nlm.nih.gov/pubmed/27312411">27312411</a></p>
 </blockquote>
 <h2 id="original-post-2014-12-28">Original Post (2014-12-28)</h2>
-<p><a href="http://www.bioinformatics.babraham.ac.uk/projects/fastqc/">FastQC</a> is a phenomenal sequence quality assessment tool for evaluating both fastq and bam files. If you are working with a large number of sequence files (fastq), you may wish to compare results across all of them by comparing the plots that fastqc produces. I’m talking about the set of plots that look like this:</p>
+<p><a href="http://www.bioinformatics.babraham.ac.uk/projects/fastqc/">FastQC</a> is a phenomenal sequence quality assessment tool for evaluating both fastq and bam files. If you are working with a large number of sequence files (fastq), you may wish to compare results across all of them by comparing the plots that FastQC produces. I’m talking about the set of plots that look like this:</p>
 <p><img src="/Uchicago-L001-CB4857_CGC-4642f-1.png" alt="fastqc"></p>
 <p>FastQC can be invoked from the command line by typing <code>fastqc &lt;fastq/bam&gt;</code>, and it will produce an html report and associated zip file containing data, plots, and some ancillary files. The zip file contains an <strong>Images</strong> folder where the plots that become incorporated into the html report are stored. They are:</p>
 <ul>
@@ -118,235 +133,235 @@ PMID: <a href="http://www.ncbi.nlm.nih.gov/pubmed/27312411">27312411</a></p>
 <li>Per Tile Quality</li>
 <li>Sequence Length Distribution</li>
 </ul>
-<p>The zipped folder also contains a file called <strong>fastqc_data.txt</strong> and <strong>summary.txt</strong>. <strong>fastqc_data.txt</strong> contains the raw data and statistics while <strong>summary.txt</strong> summarizes which tests have been passed.</p>
+<p>The zipped folder also contains files called <strong>fastqc_data.txt</strong> and <strong>summary.txt</strong>. <strong>fastqc_data.txt</strong> contains the raw data and statistics while <strong>summary.txt</strong> summarizes which tests have been passed.</p>
 <p>To easily compare data across reports I wrote this short shell script (below) which will ‘aggregate’ images, statistics, and summaries by:</p>
 <ol>
-<li>Unzipping all the avaible fastqc zip files.</li>
+<li>Unzipping all the available FastQC zip files.</li>
 <li>Creating a <strong>fq_aggregated</strong> folder, and individual folders within for each plot type.</li>
-<li>Move images from each unzipped fastqc report into the folder to which it belongs, and renaming it as the filename of the report (e.g. sample name).</li>
+<li>Moving images from each unzipped FastQC report into the folder to which it belongs, and renaming it as the filename of the report (e.g. sample name).</li>
 <li>Concatenating <strong>summary.txt</strong> files as <strong>fq_aggregated</strong>/<strong>summary.txt</strong>.</li>
 <li>Concatenating the basic statistics from each report into <strong>fq_aggregated</strong>/<strong>statistics.txt</strong>.</li>
 </ol>
 <p>Images will be reorganized as shown below:</p>
 <p><img src="/aggregate_fastqc.png" alt="aggregate fastqc"></p>
 <h2 id="summarytxt"><code>summary.txt</code></h2>
-<p><strong>fq_aggregated</strong>/<strong>summary.txt</strong> will produce a tab delimited file that looks like this:</p>
+<p><strong>fq_aggregated</strong>/<strong>summary.txt</strong> will produce a tab-delimited file that looks like this:</p>
 <table>
-<thead>
-<tr>
-<th></th>
-<th></th>
-<th></th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>PASS</td>
-<td>Basic Statistics</td>
-<td>SeqA.fq</td>
-</tr>
-<tr>
-<td>PASS</td>
-<td>Per base  sequence  quality</td>
-<td>SeqA.fq</td>
-</tr>
-<tr>
-<td>PASS</td>
-<td>Per tile  sequence  quality</td>
-<td>SeqA.fq</td>
-</tr>
-<tr>
-<td>PASS</td>
-<td>Per sequence  quality scores</td>
-<td>SeqA.fq</td>
-</tr>
-<tr>
-<td>FAIL</td>
-<td>Per base  sequence  content</td>
-<td>SeqA.fq</td>
-</tr>
-<tr>
-<td>PASS</td>
-<td>Per sequence  GC  content</td>
-<td>SeqA.fq</td>
-</tr>
-<tr>
-<td>PASS</td>
-<td>Per base  N content</td>
-<td>SeqA.fq</td>
-</tr>
-<tr>
-<td></td>
-<td>…</td>
-<td></td>
-</tr>
-<tr>
-<td>PASS</td>
-<td>Basic Statistics</td>
-<td>SeqB.fq</td>
-</tr>
-<tr>
-<td>PASS</td>
-<td>Per base  sequence  quality</td>
-<td>SeqB.fq</td>
-</tr>
-<tr>
-<td>PASS</td>
-<td>Per tile  sequence  quality</td>
-<td>SeqB.fq</td>
-</tr>
-<tr>
-<td>PASS</td>
-<td>Per sequence  quality scores</td>
-<td>SeqB.fq</td>
-</tr>
-<tr>
-<td>PASS</td>
-<td>Per base  sequence  content</td>
-<td>SeqB.fq</td>
-</tr>
-<tr>
-<td>FAIL</td>
-<td>Per sequence  GC  content</td>
-<td>SeqB.fq</td>
-</tr>
-<tr>
-<td>FAIL</td>
-<td>Per base  N content</td>
-<td>SeqB.fq</td>
-</tr>
-</tbody>
+	<thead>
+			<tr>
+					<th></th>
+					<th></th>
+					<th></th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td>PASS</td>
+					<td>Basic Statistics</td>
+					<td>SeqA.fq</td>
+			</tr>
+			<tr>
+					<td>PASS</td>
+					<td>Per base  sequence  quality</td>
+					<td>SeqA.fq</td>
+			</tr>
+			<tr>
+					<td>PASS</td>
+					<td>Per tile  sequence  quality</td>
+					<td>SeqA.fq</td>
+			</tr>
+			<tr>
+					<td>PASS</td>
+					<td>Per sequence  quality scores</td>
+					<td>SeqA.fq</td>
+			</tr>
+			<tr>
+					<td>FAIL</td>
+					<td>Per base  sequence  content</td>
+					<td>SeqA.fq</td>
+			</tr>
+			<tr>
+					<td>PASS</td>
+					<td>Per sequence  GC  content</td>
+					<td>SeqA.fq</td>
+			</tr>
+			<tr>
+					<td>PASS</td>
+					<td>Per base  N content</td>
+					<td>SeqA.fq</td>
+			</tr>
+			<tr>
+					<td></td>
+					<td>…</td>
+					<td></td>
+			</tr>
+			<tr>
+					<td>PASS</td>
+					<td>Basic Statistics</td>
+					<td>SeqB.fq</td>
+			</tr>
+			<tr>
+					<td>PASS</td>
+					<td>Per base  sequence  quality</td>
+					<td>SeqB.fq</td>
+			</tr>
+			<tr>
+					<td>PASS</td>
+					<td>Per tile  sequence  quality</td>
+					<td>SeqB.fq</td>
+			</tr>
+			<tr>
+					<td>PASS</td>
+					<td>Per sequence  quality scores</td>
+					<td>SeqB.fq</td>
+			</tr>
+			<tr>
+					<td>PASS</td>
+					<td>Per base  sequence  content</td>
+					<td>SeqB.fq</td>
+			</tr>
+			<tr>
+					<td>FAIL</td>
+					<td>Per sequence  GC  content</td>
+					<td>SeqB.fq</td>
+			</tr>
+			<tr>
+					<td>FAIL</td>
+					<td>Per base  N content</td>
+					<td>SeqB.fq</td>
+			</tr>
+	</tbody>
 </table>
 <h2 id="statisticstxt"><code>statistics.txt</code></h2>
 <p><strong>fq_aggregated</strong>/<strong>statistics.txt</strong> will look like this:</p>
 <table>
-<thead>
-<tr>
-<th></th>
-<th></th>
-<th></th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>PASS</td>
-<td>Basic Statistics</td>
-<td>SeqA.fq</td>
-</tr>
-<tr>
-<td>PASS</td>
-<td>Per base  sequence  quality</td>
-<td>SeqA.fq</td>
-</tr>
-<tr>
-<td>PASS</td>
-<td>Per tile  sequence  quality</td>
-<td>SeqA.fq</td>
-</tr>
-<tr>
-<td>PASS</td>
-<td>Per sequence  quality scores</td>
-<td>SeqA.fq</td>
-</tr>
-<tr>
-<td>FAIL</td>
-<td>Per base  sequence  content</td>
-<td>SeqA.fq</td>
-</tr>
-<tr>
-<td>PASS</td>
-<td>Per sequence  GC  content</td>
-<td>SeqA.fq</td>
-</tr>
-<tr>
-<td>PASS</td>
-<td>Per base  N content</td>
-<td>SeqA.fq</td>
-</tr>
-<tr>
-<td>d</td>
-<td>…</td>
-<td></td>
-</tr>
-<tr>
-<td>PASS</td>
-<td>Basic Statistics</td>
-<td>SeqB.fq</td>
-</tr>
-<tr>
-<td>PASS</td>
-<td>Per base  sequence  quality</td>
-<td>SeqB.fq</td>
-</tr>
-<tr>
-<td>PASS</td>
-<td>Per tile  sequence  quality</td>
-<td>SeqB.fq</td>
-</tr>
-<tr>
-<td>PASS</td>
-<td>Per sequence  quality scores</td>
-<td>SeqB.fq</td>
-</tr>
-<tr>
-<td>PASS</td>
-<td>Per base  sequence  content</td>
-<td>SeqB.fq</td>
-</tr>
-<tr>
-<td>FAIL</td>
-<td>Per sequence  GC  content</td>
-<td>SeqB.fq</td>
-</tr>
-<tr>
-<td>FAIL</td>
-<td>Per base  N content</td>
-<td>SeqB.fq</td>
-</tr>
-</tbody>
+	<thead>
+			<tr>
+					<th></th>
+					<th></th>
+					<th></th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td>PASS</td>
+					<td>Basic Statistics</td>
+					<td>SeqA.fq</td>
+			</tr>
+			<tr>
+					<td>PASS</td>
+					<td>Per base  sequence  quality</td>
+					<td>SeqA.fq</td>
+			</tr>
+			<tr>
+					<td>PASS</td>
+					<td>Per tile  sequence  quality</td>
+					<td>SeqA.fq</td>
+			</tr>
+			<tr>
+					<td>PASS</td>
+					<td>Per sequence  quality scores</td>
+					<td>SeqA.fq</td>
+			</tr>
+			<tr>
+					<td>FAIL</td>
+					<td>Per base  sequence  content</td>
+					<td>SeqA.fq</td>
+			</tr>
+			<tr>
+					<td>PASS</td>
+					<td>Per sequence  GC  content</td>
+					<td>SeqA.fq</td>
+			</tr>
+			<tr>
+					<td>PASS</td>
+					<td>Per base  N content</td>
+					<td>SeqA.fq</td>
+			</tr>
+			<tr>
+					<td></td>
+					<td>…</td>
+					<td></td>
+			</tr>
+			<tr>
+					<td>PASS</td>
+					<td>Basic Statistics</td>
+					<td>SeqB.fq</td>
+			</tr>
+			<tr>
+					<td>PASS</td>
+					<td>Per base  sequence  quality</td>
+					<td>SeqB.fq</td>
+			</tr>
+			<tr>
+					<td>PASS</td>
+					<td>Per tile  sequence  quality</td>
+					<td>SeqB.fq</td>
+			</tr>
+			<tr>
+					<td>PASS</td>
+					<td>Per sequence  quality scores</td>
+					<td>SeqB.fq</td>
+			</tr>
+			<tr>
+					<td>PASS</td>
+					<td>Per base  sequence  content</td>
+					<td>SeqB.fq</td>
+			</tr>
+			<tr>
+					<td>FAIL</td>
+					<td>Per sequence  GC  content</td>
+					<td>SeqB.fq</td>
+			</tr>
+			<tr>
+					<td>FAIL</td>
+					<td>Per base  N content</td>
+					<td>SeqB.fq</td>
+			</tr>
+	</tbody>
 </table>
 <h2 id="the-code">The Code</h2>
-<div class="highlight"><pre style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4"><code class="language-bash" data-lang="bash"><span style="color:#75715e"># Run this script in a directory containing zip files from fastqc. It aggregates images of each type in individual folders</span>
-<span style="color:#75715e"># So looking across data is quick.</span>
-
-zips<span style="color:#f92672">=</span><span style="color:#e6db74">`</span>ls *.zip<span style="color:#e6db74">`</span>
-
-<span style="color:#66d9ef">for</span> i in $zips; <span style="color:#66d9ef">do</span>
-    unzip -o $i &amp;&gt;/dev/null;
-<span style="color:#66d9ef">done</span>
-
-fastq_folders<span style="color:#f92672">=</span><span style="color:#e6db74">${</span>zips/.zip/<span style="color:#e6db74">}</span>
-
-rm -rf fq_aggregated <span style="color:#75715e"># Remove aggregate folder if present</span>
-mkdir fq_aggregated
-
-<span style="color:#75715e"># Rename Files within each using folder name.</span>
-<span style="color:#66d9ef">for</span> folder in $fastq_folders; <span style="color:#66d9ef">do</span>
-    folder<span style="color:#f92672">=</span><span style="color:#e6db74">${</span>folder%.*<span style="color:#e6db74">}</span>
-    img_files<span style="color:#f92672">=</span><span style="color:#e6db74">`</span>ls <span style="color:#e6db74">${</span>folder<span style="color:#e6db74">}</span>/Images/*png<span style="color:#e6db74">`</span>;
-    <span style="color:#66d9ef">for</span> img in $img_files; <span style="color:#66d9ef">do</span>
-        img_name<span style="color:#f92672">=</span><span style="color:#66d9ef">$(</span>basename <span style="color:#e6db74">&#34;</span>$img<span style="color:#e6db74">&#34;</span><span style="color:#66d9ef">)</span>;
-        img_name<span style="color:#f92672">=</span><span style="color:#e6db74">${</span>img_name%.*<span style="color:#e6db74">}</span>
-        new_name<span style="color:#f92672">=</span><span style="color:#e6db74">${</span>folder<span style="color:#e6db74">}</span>;
-        mkdir -p fq_aggregated/<span style="color:#e6db74">${</span>img_name<span style="color:#e6db74">}</span>;
-        mv $img fq_aggregated/<span style="color:#e6db74">${</span>img_name<span style="color:#e6db74">}</span>/<span style="color:#e6db74">${</span>folder/_fastqc/<span style="color:#e6db74">}</span>.png;
-    <span style="color:#66d9ef">done</span>;
-<span style="color:#66d9ef">done</span>;
-
-
-<span style="color:#75715e"># Concatenate Summaries</span>
-<span style="color:#66d9ef">for</span> folder in $fastq_folders; <span style="color:#66d9ef">do</span>
-    folder<span style="color:#f92672">=</span><span style="color:#e6db74">${</span>folder%.*<span style="color:#e6db74">}</span>
-    cat <span style="color:#e6db74">${</span>folder<span style="color:#e6db74">}</span>/summary.txt &gt;&gt; fq_aggregated/summary.txt
-<span style="color:#66d9ef">done</span>;
-
-<span style="color:#75715e"># Concatenate Statistics</span>
-<span style="color:#66d9ef">for</span> folder in $fastq_folders; <span style="color:#66d9ef">do</span>
-    folder<span style="color:#f92672">=</span><span style="color:#e6db74">${</span>folder%.*<span style="color:#e6db74">}</span>
-    head -n <span style="color:#ae81ff">10</span> <span style="color:#e6db74">${</span>folder<span style="color:#e6db74">}</span>/fastqc_data.txt | tail -n <span style="color:#ae81ff">7</span> | awk -v f<span style="color:#f92672">=</span><span style="color:#e6db74">${</span>folder/_fastqc/<span style="color:#e6db74">}</span> <span style="color:#e6db74">&#39;{ print $0 &#34;\t&#34; f }&#39;</span> &gt;&gt; fq_aggregated/statistics.txt
-    rm -rf <span style="color:#e6db74">${</span>folder<span style="color:#e6db74">}</span>
-<span style="color:#66d9ef">done</span>
-</code></pre></div></div>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-bash" data-lang="bash"><span style="display:flex;"><span><span style="color:#75715e"># Run this script in a directory containing zip files from fastqc. It aggregates images of each type in individual folders</span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e"># So looking across data is quick.</span>
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>zips<span style="color:#f92672">=</span><span style="color:#e6db74">`</span>ls *.zip<span style="color:#e6db74">`</span>
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">for</span> i in $zips; <span style="color:#66d9ef">do</span>
+</span></span><span style="display:flex;"><span>    unzip -o $i &amp;&gt;/dev/null;
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">done</span>
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>fastq_folders<span style="color:#f92672">=</span><span style="color:#e6db74">${</span>zips/.zip/<span style="color:#e6db74">}</span>
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>rm -rf fq_aggregated <span style="color:#75715e"># Remove aggregate folder if present</span>
+</span></span><span style="display:flex;"><span>mkdir fq_aggregated
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e"># Rename Files within each using folder name.</span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">for</span> folder in $fastq_folders; <span style="color:#66d9ef">do</span>
+</span></span><span style="display:flex;"><span>    folder<span style="color:#f92672">=</span><span style="color:#e6db74">${</span>folder%.*<span style="color:#e6db74">}</span>
+</span></span><span style="display:flex;"><span>    img_files<span style="color:#f92672">=</span><span style="color:#e6db74">`</span>ls <span style="color:#e6db74">${</span>folder<span style="color:#e6db74">}</span>/Images/*png<span style="color:#e6db74">`</span>;
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">for</span> img in $img_files; <span style="color:#66d9ef">do</span>
+</span></span><span style="display:flex;"><span>        img_name<span style="color:#f92672">=</span><span style="color:#66d9ef">$(</span>basename <span style="color:#e6db74">&#34;</span>$img<span style="color:#e6db74">&#34;</span><span style="color:#66d9ef">)</span>;
+</span></span><span style="display:flex;"><span>        img_name<span style="color:#f92672">=</span><span style="color:#e6db74">${</span>img_name%.*<span style="color:#e6db74">}</span>
+</span></span><span style="display:flex;"><span>        new_name<span style="color:#f92672">=</span><span style="color:#e6db74">${</span>folder<span style="color:#e6db74">}</span>;
+</span></span><span style="display:flex;"><span>        mkdir -p fq_aggregated/<span style="color:#e6db74">${</span>img_name<span style="color:#e6db74">}</span>;
+</span></span><span style="display:flex;"><span>        mv $img fq_aggregated/<span style="color:#e6db74">${</span>img_name<span style="color:#e6db74">}</span>/<span style="color:#e6db74">${</span>folder/_fastqc/<span style="color:#e6db74">}</span>.png;
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">done</span>;
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">done</span>;
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e"># Concatenate Summaries</span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">for</span> folder in $fastq_folders; <span style="color:#66d9ef">do</span>
+</span></span><span style="display:flex;"><span>    folder<span style="color:#f92672">=</span><span style="color:#e6db74">${</span>folder%.*<span style="color:#e6db74">}</span>
+</span></span><span style="display:flex;"><span>    cat <span style="color:#e6db74">${</span>folder<span style="color:#e6db74">}</span>/summary.txt &gt;&gt; fq_aggregated/summary.txt
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">done</span>;
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e"># Concatenate Statistics</span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">for</span> folder in $fastq_folders; <span style="color:#66d9ef">do</span>
+</span></span><span style="display:flex;"><span>    folder<span style="color:#f92672">=</span><span style="color:#e6db74">${</span>folder%.*<span style="color:#e6db74">}</span>
+</span></span><span style="display:flex;"><span>    head -n <span style="color:#ae81ff">10</span> <span style="color:#e6db74">${</span>folder<span style="color:#e6db74">}</span>/fastqc_data.txt | tail -n <span style="color:#ae81ff">7</span> | awk -v f<span style="color:#f92672">=</span><span style="color:#e6db74">${</span>folder/_fastqc/<span style="color:#e6db74">}</span> <span style="color:#e6db74">&#39;{ print $0 &#34;\t&#34; f }&#39;</span> &gt;&gt; fq_aggregated/statistics.txt
+</span></span><span style="display:flex;"><span>    rm -rf <span style="color:#e6db74">${</span>folder<span style="color:#e6db74">}</span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">done</span>
+</span></span></code></pre></div></div>
   
         <div id='comments'></div>
   
@@ -379,15 +394,15 @@ mkdir fq_aggregated
 
   <div class='cb'></div>
 <footer class="content-width mt3 mb4 f6 center ph3 gray tc tl-l">
-    <a href="http://creativecommons.org/licenses/by/3.0/deed.en_US" class='cc'>CC</a>
+    <a href="https://creativecommons.org/licenses/by-sa/4.0/" class='cc' title="Creative Commons Attribution-ShareAlike 4.0 International License">CC</a>
     <br /><br />
 </footer>
   
 
 
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/tocbot/4.4.2/tocbot.min.js"></script>
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/tocbot/4.4.2/tocbot.css">
+<script src="/vendor/tocbot/tocbot.min.d40d0ac62013e692bc18358b968815c91339211cf6df1da77dee2bd3db34b7fa.js" integrity="sha256-1A0KxiAT5pK8GDWLlogVyRM5IRz23x2nfe4r09s0t/o="></script>
+<link rel="stylesheet" href="/vendor/tocbot/tocbot.cd3374afed0e29a22fdb1a9e34d218c4d934a5627af88a8f19cd620e0573585d.css" integrity="sha256-zTN0r&#43;0OKaIv2xqeNNIYxNk0pWJ6&#43;IqPGc1iDgVzWF0=">
 <style>.is-active-link::before { background-color: var(--secondary-color); }</style>
 
 
@@ -441,7 +456,7 @@ if (document.getElementById("contents-list") !== null && document.getElementsByC
 
 
 
-  <script src='https://www.danielecook.com/js/instantclick.js' integrity="" data-no-instant></script>
+  <script src='/js/instantclick.bef6d6fc548b159f3ba2e041e0573beee74ec149a61f0dc5ba22239f80a6830d.js' integrity="sha256-vvbW/FSLFZ87ouBB4Fc77udOwUmmHw3FuiIjn4Cmgw0=" data-no-instant></script>
     <script data-no-instant>
 
     function utterances(index) {
@@ -462,20 +477,6 @@ if (document.getElementById("contents-list") !== null && document.getElementsByC
         utterances(location.pathname + location.search)
     });
 
-
-    (function (i, s, o, g, r, a, m) {
-        i['GoogleAnalyticsObject'] = r; i[r] = i[r] || function () {
-            (i[r].q = i[r].q || []).push(arguments)
-        }, i[r].l = 1 * new Date(); a = s.createElement(o),
-            m = s.getElementsByTagName(o)[0]; a.async = 1; a.src = g; m.parentNode.insertBefore(a, m)
-        })(window, document, 'script', 'https://www.google-analytics.com/analytics.js', 'ga');
-
-        ga('create', 'UA-39176354-1', 'auto');
-
-        InstantClick.on('change', function() {
-            ga('send', 'pageview', location.pathname + location.search);
-      });
-       
 
     InstantClick.init();
     </script>

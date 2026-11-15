@@ -9,8 +9,25 @@
   <meta content='Alfred Workflow for Creating a Data Analysis Project - Daniel E. Cook' property='og:title' />
 
 
-<meta property="og:description" content="This idea I got from my brother. The idea is to keep any data analysis/bioinformatic projects I work on organized by sticking to a standard template. I wrote an Alfred Workflow for generating the template. There are a couple key features:
-Directory Structure Markdown (md) extension – is used for the readme because its simple and so that the directory is ready for github if desired. Data Folder – This directory is used for storing raw data and scripts that are used to clean and prepare data for analysis." />
+<meta property="og:description" content="I got this idea from my brother. The idea is to keep any data analysis/bioinformatic projects I work on organized by sticking to a standard template. I wrote an Alfred Workflow for generating the template. There are a couple of key features:
+
+Directory Structure
+
+Markdown (md) extension – is used for the readme because it&rsquo;s simple and so that the directory is ready for GitHub if desired.
+Data Folder – This directory is used for storing raw data and scripts that are used to clean and prepare data for analysis.
+analysis – This directory contains the scripts for producing statistics and visualizing data.
+
+report – any publications or presentations that come of the project can be stored in the report folder.
+
+run.sh is a two line script that will run prepare_data.sh and analysis.sh. This allows you to reproduce the entirety of your work all at once and verify your results. 
+What are your thoughts? How could this be improved?
+
+
+
+
+
+Usage
+Navigate to the directory where you would like to create the project template; open Alfred and type" />
 <meta property="og:type" content="article" />
 <meta property="og:url" content="https://www.danielecook.com/alfred-workflow-for-creating-a-data-analysis-project/" />
 
@@ -19,14 +36,17 @@ Directory Structure Markdown (md) extension – is used for the readme because i
 
 <meta property="article:modified_time" content="2014-01-25T00:00:00&#43;00:00"/>
 
+<meta property="og:site_name" content="Daniel E. Cook" />
 
 
 
 
+<meta property="article:section" content="posts" />
+
+  <meta property="article:tag" content="Alfred" />
 
 
-
-<meta name="generator" content="Hugo 0.69.1" />
+<meta name="generator" content="Hugo 0.170.0">
 
 <style type="text/css">/*https://coolors.co/afd5aa-f0f2ef-a69f98-3d3d3d-8c6057*/
 :root {
@@ -38,8 +58,8 @@ Directory Structure Markdown (md) extension – is used for the readme because i
   --background-color: #fff;
   --max-width: 850px;
 }</style>
-<link href='https://www.danielecook.com/css/tachyons.min.min.css' integrity="" rel="stylesheet" media="screen">
-<link href='https://www.danielecook.com/css/styles.min.css' integrity="" rel="stylesheet" media="screen">
+<link href='/css/tachyons.min.min.26bdac78ece02d33477c6e15098a92672062ca8c56e81dea8452cc0b5ea4c900.css' integrity="sha256-Jr2seOzgLTNHfG4VCYqSZyBiyoxW6B3qhFLMC16kyQA=" rel="stylesheet" media="screen">
+<link href='/css/styles.min.6f8a297dd167fd2f3a27bc7383f9a84d2da2303f66193ba841ceb6c5d6b3b315.css' integrity="sha256-b4opfdFn/S86J7xzg/moTS2iMD9mGTuoQc62xdazsxU=" rel="stylesheet" media="screen">
 
 
 <link rel="icon" 
@@ -86,17 +106,17 @@ type="image/x-icon"/>
     
   </p>
   
-  <div class="lh-copy post-content"><p>This idea I got from my brother. The idea is to keep any data analysis/bioinformatic projects I work on organized by sticking to a standard template. I wrote an Alfred Workflow for generating the template. There are a couple key features:</p>
+  <div class="lh-copy post-content"><p>I got this idea from my brother. The idea is to keep any data analysis/bioinformatic projects I work on organized by sticking to a standard template. I wrote an Alfred Workflow for generating the template. There are a couple of key features:</p>
 <p><img src="/Screen-Shot-2014-01-20-at-12.33.18-AM.png" alt="Directory Structure"></p>
-<p><!-- raw HTML omitted -->Directory Structure<!-- raw HTML omitted --></p>
+<p><small>Directory Structure</small></p>
 <ul>
-<li><strong>Markdown (md) extension</strong> – is used for the readme because its simple and so that the directory is ready for github if desired.</li>
+<li><strong>Markdown (md) extension</strong> – is used for the readme because it&rsquo;s simple and so that the directory is ready for GitHub if desired.</li>
 <li><strong>Data Folder</strong> – This directory is used for storing raw data and scripts that are used to clean and prepare data for analysis.</li>
 <li><strong>analysis</strong> – This directory contains the scripts for producing statistics and visualizing data.
 <ul>
 <li><strong>report</strong> – any publications or presentations that come of the project can be stored in the report folder.
 <ul>
-<li><strong>run.sh</strong> is a two line script that will run prepare_data.sh and analysis.sh. This allows you to <a href="http://phys.org/news/2013-09-science-crisis.html">reproduce</a> the entirety of your work all at once and verify your results. <!-- raw HTML omitted -->
+<li><strong>run.sh</strong> is a two line script that will run prepare_data.sh and analysis.sh. This allows you to <a href="http://phys.org/news/2013-09-science-crisis.html">reproduce</a> the entirety of your work all at once and verify your results. </ul>
 What are your thoughts? How could this be improved?</li>
 </ul>
 </li>
@@ -104,10 +124,10 @@ What are your thoughts? How could this be improved?</li>
 </li>
 </ul>
 <h2 id="usage">Usage</h2>
-<p>Navigate to the directory where you would like to create the project template; open alfred and type</p>
-<div class="highlight"><pre style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4"><code class="language-bash" data-lang="bash">project <span style="color:#f92672">[</span>a name <span style="color:#66d9ef">for</span> your project<span style="color:#f92672">]</span>
-</code></pre></div><p><!-- raw HTML omitted --></p>
-<h4 id="downloadcreateprojectalfredworkflow"><a href="/createproject.alfredworkflow">Download</a></h4>
+<p>Navigate to the directory where you would like to create the project template; open Alfred and type</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-bash" data-lang="bash"><span style="display:flex;"><span>project <span style="color:#f92672">[</span>a name <span style="color:#66d9ef">for</span> your project<span style="color:#f92672">]</span>
+</span></span></code></pre></div><br />
+<h4 id="download"><a href="/createproject.alfredworkflow">Download</a></h4>
 </div>
   
         <div id='comments'></div>
@@ -141,15 +161,15 @@ What are your thoughts? How could this be improved?</li>
 
   <div class='cb'></div>
 <footer class="content-width mt3 mb4 f6 center ph3 gray tc tl-l">
-    <a href="http://creativecommons.org/licenses/by/3.0/deed.en_US" class='cc'>CC</a>
+    <a href="https://creativecommons.org/licenses/by-sa/4.0/" class='cc' title="Creative Commons Attribution-ShareAlike 4.0 International License">CC</a>
     <br /><br />
 </footer>
   
 
 
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/tocbot/4.4.2/tocbot.min.js"></script>
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/tocbot/4.4.2/tocbot.css">
+<script src="/vendor/tocbot/tocbot.min.d40d0ac62013e692bc18358b968815c91339211cf6df1da77dee2bd3db34b7fa.js" integrity="sha256-1A0KxiAT5pK8GDWLlogVyRM5IRz23x2nfe4r09s0t/o="></script>
+<link rel="stylesheet" href="/vendor/tocbot/tocbot.cd3374afed0e29a22fdb1a9e34d218c4d934a5627af88a8f19cd620e0573585d.css" integrity="sha256-zTN0r&#43;0OKaIv2xqeNNIYxNk0pWJ6&#43;IqPGc1iDgVzWF0=">
 <style>.is-active-link::before { background-color: var(--secondary-color); }</style>
 
 
@@ -203,7 +223,7 @@ if (document.getElementById("contents-list") !== null && document.getElementsByC
 
 
 
-  <script src='https://www.danielecook.com/js/instantclick.js' integrity="" data-no-instant></script>
+  <script src='/js/instantclick.bef6d6fc548b159f3ba2e041e0573beee74ec149a61f0dc5ba22239f80a6830d.js' integrity="sha256-vvbW/FSLFZ87ouBB4Fc77udOwUmmHw3FuiIjn4Cmgw0=" data-no-instant></script>
     <script data-no-instant>
 
     function utterances(index) {
@@ -224,20 +244,6 @@ if (document.getElementById("contents-list") !== null && document.getElementsByC
         utterances(location.pathname + location.search)
     });
 
-
-    (function (i, s, o, g, r, a, m) {
-        i['GoogleAnalyticsObject'] = r; i[r] = i[r] || function () {
-            (i[r].q = i[r].q || []).push(arguments)
-        }, i[r].l = 1 * new Date(); a = s.createElement(o),
-            m = s.getElementsByTagName(o)[0]; a.async = 1; a.src = g; m.parentNode.insertBefore(a, m)
-        })(window, document, 'script', 'https://www.google-analytics.com/analytics.js', 'ga');
-
-        ga('create', 'UA-39176354-1', 'auto');
-
-        InstantClick.on('change', function() {
-            ga('send', 'pageview', location.pathname + location.search);
-      });
-       
 
     InstantClick.init();
     </script>

@@ -9,9 +9,18 @@
   <meta content='How to plot all of your Runkeeper Data - Daniel E. Cook' property='og:title' />
 
 
-<meta property="og:description" content="If you use runkeeper and pay for a yearly subscription (runkeeper elite), you can export your data and plot all of your activities simultaneously using R. I’ve written a script for doing so (Special thanks to flowing data which has a tutorial that helped with a few key parts of this).
-The script does a few unique things.
- Runkeeper exports data in gpx format. If you ever pause an activity within runkeeper or you lose GPS reception briefly, the GPS path will get split into multiple paths within the same file." />
+<meta property="og:description" content="
+
+    
+      Runs in Iowa City
+
+
+    
+    Running and Biking in Chicago
+
+
+If you use Runkeeper and pay for a yearly subscription (Runkeeper Elite), you can export your data and plot all of your activities simultaneously using R. I’ve written a script for doing so (special thanks to FlowingData, which has a tutorial that helped with a few key parts of this).
+The script does a few unique things." />
 <meta property="og:type" content="article" />
 <meta property="og:url" content="https://www.danielecook.com/how-to-plot-all-of-your-runkeeper-data/" />
 
@@ -20,14 +29,19 @@ The script does a few unique things.
 
 <meta property="article:modified_time" content="2014-05-30T00:00:00&#43;00:00"/>
 
+<meta property="og:site_name" content="Daniel E. Cook" />
 
 
 
 
+<meta property="article:section" content="posts" />
+
+  <meta property="article:tag" content="cycling" />
+  <meta property="article:tag" content="gist" />
+  <meta property="article:tag" content="R" />
 
 
-
-<meta name="generator" content="Hugo 0.69.1" />
+<meta name="generator" content="Hugo 0.170.0">
 
 <style type="text/css">/*https://coolors.co/afd5aa-f0f2ef-a69f98-3d3d3d-8c6057*/
 :root {
@@ -39,8 +53,8 @@ The script does a few unique things.
   --background-color: #fff;
   --max-width: 850px;
 }</style>
-<link href='https://www.danielecook.com/css/tachyons.min.min.css' integrity="" rel="stylesheet" media="screen">
-<link href='https://www.danielecook.com/css/styles.min.css' integrity="" rel="stylesheet" media="screen">
+<link href='/css/tachyons.min.min.26bdac78ece02d33477c6e15098a92672062ca8c56e81dea8452cc0b5ea4c900.css' integrity="sha256-Jr2seOzgLTNHfG4VCYqSZyBiyoxW6B3qhFLMC16kyQA=" rel="stylesheet" media="screen">
+<link href='/css/styles.min.6f8a297dd167fd2f3a27bc7383f9a84d2da2303f66193ba841ceb6c5d6b3b315.css' integrity="sha256-b4opfdFn/S86J7xzg/moTS2iMD9mGTuoQc62xdazsxU=" rel="stylesheet" media="screen">
 
 
 <link rel="icon" 
@@ -87,136 +101,145 @@ type="image/x-icon"/>
     
   </p>
   
-  <div class="lh-copy post-content"><!-- raw HTML omitted -->
-<!-- raw HTML omitted -->
-<p>If you use <a href="http://www.runkeeper.com">runkeeper</a> and pay for a yearly subscription (runkeeper elite), you can export your data and plot all of your activities simultaneously using <a href="http://www.r-project.org/"><strong>R</strong></a>. I’ve written a script for doing so (Special thanks to <a href="http://www.flowingdata.com.com">flowing data</a> which has a tutorial that helped with a few key parts of this).</p>
+  <div class="lh-copy post-content"><div class="fl w-100 pa2">
+<div class="fl w-50 ma2 thumbnail">
+    <img src="/Screen-Shot-2014-05-27-at-10.50.04-PM.png" />
+      <small>Runs in Iowa City</small>
+</div>
+<div class="fl w-20 ma2 thumbnail">
+    <img src="/2-all.png" />
+    <small>Running and Biking in Chicago</small>
+</div>
+</div>
+<p>If you use <a href="http://www.runkeeper.com">Runkeeper</a> and pay for a yearly subscription (Runkeeper Elite), you can export your data and plot all of your activities simultaneously using <a href="http://www.r-project.org/"><strong>R</strong></a>. I’ve written a script for doing so (special thanks to <a href="http://www.flowingdata.com.com">FlowingData</a>, which has a tutorial that helped with a few key parts of this).</p>
 <p>The script does a few unique things.</p>
 <ul>
-<li>Runkeeper exports data in <a href="http://www.topografix.com/gpx.asp">gpx format</a>. If you ever pause an activity within runkeeper or you lose GPS reception briefly, the GPS path will get split into multiple paths within the same file. The script will retain all paths and plot them separately.</li>
+<li>Runkeeper exports data in <a href="http://www.topografix.com/gpx.asp">gpx format</a>. If you ever pause an activity within Runkeeper or you lose GPS reception briefly, the GPS path will get split into multiple paths within the same file. The script will retain all paths and plot them separately.</li>
 <li>This script will merge in the type of activities so you can plot different types of activities by color.</li>
-<li>Finally, cluster analysis is used to segregate different locations when plotting. If you are like me and have moved around a bit – this is necessary as plotting distant locations on the same map (e.g. Chicago and Boston) is not feasible and results in distant locations being plotted as single points.</li>
+<li>Finally, cluster analysis is used to segregate different locations when plotting. If you are like me and have moved around a bit, this is necessary, as plotting distant locations on the same map (e.g. Chicago and Boston) is not feasible and results in distant locations being plotted as single points.</li>
 </ul>
 <h4 id="directions">Directions</h4>
 <ol>
-<li>Export your runkeeper data. The option is available for subscribers only under the settings menu.</li>
+<li>Export your Runkeeper data. The option is available for subscribers only under the settings menu.</li>
 </ol>
-<p><a href="/Screen-Shot-2014-05-27-at-8.09.00-PM.png"><!-- raw HTML omitted --></a></p>
-<!-- raw HTML omitted -->
+<p><a href="/Screen-Shot-2014-05-27-at-8.09.00-PM.png"><img src="/Screen-Shot-2014-05-27-at-8.09.00-PM.png" alt="Exporting Runkeeper Data" width="300" height="198" class="img-thumbnail size-medium wp-image-520" /></a></p>
+<p class='caption'>
+  <small>Exporting can be done from within the settings menu</small>
+</p>
 <ol>
-<li>Place the script below within a folder containing your runkeeper data. Set the <code>num_locations</code> variable to the number of places you have lived/run. This will be used to pull out the number of distinct running locations automatically.<!-- raw HTML omitted --></li>
+<li>Place the script below within a folder containing your Runkeeper data. Set the <code>num_locations</code> variable to the number of places you have lived/run. This will be used to pull out the number of distinct running locations automatically.</li>
 <li>Install the necessary R packages. You can run the following code within R to do so.</li>
 </ol>
-<div class="highlight"><pre style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4"><code class="language-R" data-lang="R"><span style="color:#a6e22e">install.packages</span>(<span style="color:#e6db74">&#34;fpc&#34;</span>)
-<span style="color:#a6e22e">install.packages</span>(<span style="color:#e6db74">&#34;plyr&#34;</span>)
-<span style="color:#a6e22e">install.packages</span>(<span style="color:#e6db74">&#34;dplyr&#34;</span>)
-<span style="color:#a6e22e">install.packages</span>(<span style="color:#e6db74">&#34;mapproj&#34;</span>)
-</code></pre></div><ol start="3">
-<li>Run the script below from within R Studio or on unix based machines using <code>RScript plot_runkeeper.R</code>. If you are using Rstudio, be sure to set the working directory using <code>setwd()</code></li>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-R" data-lang="R"><span style="display:flex;"><span><span style="color:#a6e22e">install.packages</span>(<span style="color:#e6db74">&#34;fpc&#34;</span>)
+</span></span><span style="display:flex;"><span><span style="color:#a6e22e">install.packages</span>(<span style="color:#e6db74">&#34;plyr&#34;</span>)
+</span></span><span style="display:flex;"><span><span style="color:#a6e22e">install.packages</span>(<span style="color:#e6db74">&#34;dplyr&#34;</span>)
+</span></span><span style="display:flex;"><span><span style="color:#a6e22e">install.packages</span>(<span style="color:#e6db74">&#34;mapproj&#34;</span>)
+</span></span></code></pre></div><ol start="3">
+<li>Run the script below from within RStudio or on Unix-based machines using <code>Rscript plot_runkeeper.R</code>. If you are using RStudio, be sure to set the working directory using <code>setwd()</code>.</li>
 </ol>
-<div class="highlight"><pre style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4"><code class="language-R" data-lang="R"><span style="color:#75715e"># Special thanks for insights from flowingdata.com regarding this.</span>
-
-<span style="color:#a6e22e">library</span>(plotKML)
-<span style="color:#a6e22e">library</span>(plyr)
-<span style="color:#a6e22e">library</span>(dplyr)
-<span style="color:#a6e22e">library</span>(fpc)
-
-num_locations <span style="color:#f92672">&lt;-</span> <span style="color:#ae81ff">5</span>
-
-<span style="color:#75715e"># Usage: Place this script in the directory containing your runkeeper data. You can run from terminal using &#39;Rscript map_runkeeper.R&#39;, or</span>
-<span style="color:#75715e"># set your working directory to the location and run within RStudio (use setwd(&#34;~/location/of/runkeeper/data&#34;)).</span>
-<span style="color:#75715e"># See below on how to set the number of clusters.</span>
-
-<span style="color:#75715e"># GPX files downloaded from Runkeeper</span>
-files <span style="color:#f92672">&lt;-</span> <span style="color:#a6e22e">dir</span>(pattern <span style="color:#f92672">=</span> <span style="color:#e6db74">&#34;\\.gpx&#34;</span>)
-
-<span style="color:#75715e"># Generate vectors for data frame</span>
-index <span style="color:#f92672">&lt;-</span> <span style="color:#a6e22e">c</span>()
-latitude <span style="color:#f92672">&lt;-</span> <span style="color:#a6e22e">c</span>()
-longitude <span style="color:#f92672">&lt;-</span> <span style="color:#a6e22e">c</span>()
-file <span style="color:#f92672">&lt;-</span> <span style="color:#a6e22e">c</span>()
-
-c <span style="color:#f92672">&lt;-</span> <span style="color:#ae81ff">1</span> <span style="color:#75715e"># Set up Counter</span>
-
-<span style="color:#75715e"># </span>
-<span style="color:#a6e22e">for </span>(f in <span style="color:#ae81ff">1</span><span style="color:#f92672">:</span><span style="color:#a6e22e">length</span>(files)) {
-  curr_route <span style="color:#f92672">&lt;-</span> <span style="color:#a6e22e">readGPX</span>(files[f])
-<span style="color:#75715e"># Treat interrupted GPS paths as seperate routes (useful if you occasionally stop running..walk for a bit, and start again like I do.)</span>
-<span style="color:#a6e22e">for </span>(i in curr_route<span style="color:#f92672">$</span>tracks[[1]]) {
-  c <span style="color:#f92672">&lt;-</span> c <span style="color:#f92672">+</span> <span style="color:#ae81ff">1</span>
-  location <span style="color:#f92672">&lt;-</span> i
-  file <span style="color:#f92672">&lt;-</span> <span style="color:#a6e22e">c</span>(file,<span style="color:#a6e22e">rep</span>(files[f], <span style="color:#a6e22e">dim</span>(location)[1])) 
-  index <span style="color:#f92672">&lt;-</span> <span style="color:#a6e22e">c</span>(index, <span style="color:#a6e22e">rep</span>(c, <span style="color:#a6e22e">dim</span>(location)[1]))
-  latitude <span style="color:#f92672">&lt;-</span> <span style="color:#a6e22e">c</span>(latitude, location<span style="color:#f92672">$</span>lat)
-  longitude <span style="color:#f92672">&lt;-</span> <span style="color:#a6e22e">c</span>(longitude, location<span style="color:#f92672">$</span>lon)
-}
-}
-routes <span style="color:#f92672">&lt;-</span> <span style="color:#a6e22e">data.frame</span>(<span style="color:#a6e22e">cbind</span>(index, latitude, longitude,file))
-
-<span style="color:#75715e"># Because the routes dataframe takes a while to generate for some folks - save it!</span>
-<span style="color:#a6e22e">save</span>(routes, file<span style="color:#f92672">=</span><span style="color:#e6db74">&#34;routes.Rdata&#34;</span>)
-<span style="color:#75715e"># Use to load as needed.</span>
-<span style="color:#a6e22e">load</span>(<span style="color:#e6db74">&#34;routes.Rdata&#34;</span>)
-
-<span style="color:#75715e"># Fix data types</span>
-routes<span style="color:#f92672">$</span>file <span style="color:#f92672">&lt;-</span> <span style="color:#a6e22e">as.character</span>(routes<span style="color:#f92672">$</span>file)
-routes<span style="color:#f92672">$</span>latitude <span style="color:#f92672">&lt;-</span> <span style="color:#a6e22e">as.numeric</span>(<span style="color:#a6e22e">levels</span>(routes<span style="color:#f92672">$</span>latitude)[routes<span style="color:#f92672">$</span>latitude])
-routes<span style="color:#f92672">$</span>longitude <span style="color:#f92672">&lt;-</span> <span style="color:#a6e22e">as.numeric</span>(<span style="color:#a6e22e">levels</span>(routes<span style="color:#f92672">$</span>longitude)[routes<span style="color:#f92672">$</span>longitude])
-routes <span style="color:#f92672">&lt;-</span> <span style="color:#a6e22e">transform</span>(routes, index <span style="color:#f92672">=</span> <span style="color:#a6e22e">as.numeric</span>(index))
-
-<span style="color:#75715e"># Load Meta Data</span>
-meta_data <span style="color:#f92672">&lt;-</span> <span style="color:#a6e22e">read.csv</span>(<span style="color:#e6db74">&#34;cardioActivities.csv&#34;</span>, stringsAsFactors<span style="color:#f92672">=</span><span style="color:#66d9ef">FALSE</span>)
-meta_data <span style="color:#f92672">&lt;-</span> <span style="color:#a6e22e">rename</span>(meta_data, <span style="color:#a6e22e">c</span>(<span style="color:#e6db74">&#34;GPX.File&#34;</span> <span style="color:#f92672">=</span> <span style="color:#e6db74">&#34;file&#34;</span>))
-
-<span style="color:#75715e"># Bind routes</span>
-routes <span style="color:#f92672">&lt;-</span> <span style="color:#a6e22e">left_join</span>(routes, meta_data, by<span style="color:#f92672">=</span><span style="color:#e6db74">&#34;file&#34;</span>) <span style="color:#f92672">%.%</span>
-  <span style="color:#a6e22e">arrange</span>(index)
-
-
-<span style="color:#75715e"># Use this function specify activity color if you have multiple activities.</span>
-activity_color <span style="color:#f92672">&lt;-</span> <span style="color:#a6e22e">function</span>(activity) {
-  <span style="color:#a6e22e">if </span>(activity<span style="color:#f92672">==</span><span style="color:#e6db74">&#34;Cycling&#34;</span>) {
-    color <span style="color:#f92672">=</span> <span style="color:#e6db74">&#34;#00000060&#34;</span>
-  } else <span style="color:#a6e22e">if </span>(activity<span style="color:#f92672">==</span><span style="color:#e6db74">&#34;Hiking&#34;</span>) {
-    color <span style="color:#f92672">=</span> <span style="color:#e6db74">&#34;#00000060&#34;</span>
-  } else {
-    color <span style="color:#f92672">=</span> <span style="color:#e6db74">&#34;#0080ff60&#34;</span>
-  }
-  color
-}
-
-<span style="color:#75715e"># Identify clusters of points, which will correspond to locations you have run. For example,</span>
-<span style="color:#75715e"># I have run in Boston, Iowa City, Chicago, and a few other cities. You will want to set the minimum krange</span>
-<span style="color:#75715e"># to the number of cities you have run in (5 in my case).</span>
-clusters <span style="color:#f92672">&lt;-</span> <span style="color:#a6e22e">pamk</span>(routes[,<span style="color:#a6e22e">c</span>(<span style="color:#e6db74">&#34;latitude&#34;</span>, <span style="color:#e6db74">&#34;longitude&#34;</span>)], krange<span style="color:#f92672">=</span>num_locations<span style="color:#f92672">:</span><span style="color:#ae81ff">20</span>, diss<span style="color:#f92672">=</span>T, usepam<span style="color:#f92672">=</span>F)<span style="color:#f92672">$</span>pamobject<span style="color:#f92672">$</span>medoids
-
-<span style="color:#75715e"># Plot Everything</span>
-<span style="color:#a6e22e">for </span>(r in <span style="color:#ae81ff">1</span><span style="color:#f92672">:</span><span style="color:#a6e22e">max</span>(<span style="color:#a6e22e">row</span>(clusters))) {
-  <span style="color:#a6e22e">print</span>(r)
-  lat_range <span style="color:#f92672">&lt;-</span> clusters[r,][1] <span style="color:#f92672">+</span> <span style="color:#a6e22e">rnorm</span>(<span style="color:#ae81ff">20</span>, sd<span style="color:#f92672">=</span><span style="color:#ae81ff">0.1</span>)
-  lon_range <span style="color:#f92672">&lt;-</span>clusters[r,][2] <span style="color:#f92672">+</span> <span style="color:#a6e22e">rnorm</span>(<span style="color:#ae81ff">20</span>, sd<span style="color:#f92672">=</span><span style="color:#ae81ff">0.1</span>)
-  setroutes <span style="color:#f92672">&lt;-</span> <span style="color:#a6e22e">filter</span>(routes, (latitude <span style="color:#f92672">&gt;</span> <span style="color:#a6e22e">min</span>(lat_range) <span style="color:#f92672">&amp;</span> latitude <span style="color:#f92672">&lt;</span> <span style="color:#a6e22e">max</span>(lat_range)),
-                      longitude <span style="color:#f92672">&gt;</span> <span style="color:#a6e22e">min</span>(lon_range) <span style="color:#f92672">&amp;</span>  longitude <span style="color:#f92672">&lt;</span> <span style="color:#a6e22e">max</span>(lon_range))
-  
-  routeIds <span style="color:#f92672">&lt;-</span> <span style="color:#a6e22e">unique</span>(setroutes<span style="color:#f92672">$</span>index)
-  
-  <span style="color:#75715e"># Albers projection</span>
-  locProj <span style="color:#f92672">&lt;-</span> <span style="color:#a6e22e">mapproject</span>(setroutes<span style="color:#f92672">$</span>longitude, setroutes<span style="color:#f92672">$</span>latitude, <span style="color:#e6db74">&#34;rectangular&#34;</span>, par<span style="color:#f92672">=</span><span style="color:#ae81ff">38</span>)
-  setroutes<span style="color:#f92672">$</span>latproj <span style="color:#f92672">&lt;-</span> locProj<span style="color:#f92672">$</span>x
-  setroutes<span style="color:#f92672">$</span>lonproj <span style="color:#f92672">&lt;-</span> locProj<span style="color:#f92672">$</span>y
-  
-  
-  <span style="color:#75715e"># Map the projected points</span>
-  <span style="color:#a6e22e">pdf</span>(<span style="color:#a6e22e">sprintf</span>(<span style="color:#e6db74">&#34;%s-all.pdf&#34;</span>, r))
-  
-  <span style="color:#a6e22e">plot</span>(setroutes<span style="color:#f92672">$</span>latproj, setroutes<span style="color:#f92672">$</span>lonproj, type<span style="color:#f92672">=</span><span style="color:#e6db74">&#34;n&#34;</span>, asp<span style="color:#f92672">=</span><span style="color:#ae81ff">1</span>, axes<span style="color:#f92672">=</span><span style="color:#66d9ef">FALSE</span>, xlab<span style="color:#f92672">=</span><span style="color:#e6db74">&#34;&#34;</span>, ylab<span style="color:#f92672">=</span><span style="color:#e6db74">&#34;&#34;</span>)
-  <span style="color:#a6e22e">for </span>(i in routeIds) {
-    currRoute <span style="color:#f92672">&lt;-</span> <span style="color:#a6e22e">subset</span>(setroutes, index<span style="color:#f92672">==</span>i)
-    <span style="color:#a6e22e">lines</span>(currRoute<span style="color:#f92672">$</span>latproj, currRoute<span style="color:#f92672">$</span>lonproj, col<span style="color:#f92672">=</span><span style="color:#a6e22e">activity_color</span>(currRoute<span style="color:#f92672">$</span>Type), lwd<span style="color:#f92672">=</span><span style="color:#ae81ff">0.4</span>)
-  }
-  <span style="color:#a6e22e">dev.off</span>()
-}
-
-</code></pre></div></div>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-R" data-lang="R"><span style="display:flex;"><span><span style="color:#75715e"># Special thanks for insights from flowingdata.com regarding this.</span>
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#a6e22e">library</span>(plotKML)
+</span></span><span style="display:flex;"><span><span style="color:#a6e22e">library</span>(plyr)
+</span></span><span style="display:flex;"><span><span style="color:#a6e22e">library</span>(dplyr)
+</span></span><span style="display:flex;"><span><span style="color:#a6e22e">library</span>(fpc)
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>num_locations <span style="color:#f92672">&lt;-</span> <span style="color:#ae81ff">5</span>
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e"># Usage: Place this script in the directory containing your runkeeper data. You can run from terminal using &#39;Rscript map_runkeeper.R&#39;, or</span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e"># set your working directory to the location and run within RStudio (use setwd(&#34;~/location/of/runkeeper/data&#34;)).</span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e"># See below on how to set the number of clusters.</span>
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e"># GPX files downloaded from Runkeeper</span>
+</span></span><span style="display:flex;"><span>files <span style="color:#f92672">&lt;-</span> <span style="color:#a6e22e">dir</span>(pattern <span style="color:#f92672">=</span> <span style="color:#e6db74">&#34;\\.gpx&#34;</span>)
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e"># Generate vectors for data frame</span>
+</span></span><span style="display:flex;"><span>index <span style="color:#f92672">&lt;-</span> <span style="color:#a6e22e">c</span>()
+</span></span><span style="display:flex;"><span>latitude <span style="color:#f92672">&lt;-</span> <span style="color:#a6e22e">c</span>()
+</span></span><span style="display:flex;"><span>longitude <span style="color:#f92672">&lt;-</span> <span style="color:#a6e22e">c</span>()
+</span></span><span style="display:flex;"><span>file <span style="color:#f92672">&lt;-</span> <span style="color:#a6e22e">c</span>()
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>c <span style="color:#f92672">&lt;-</span> <span style="color:#ae81ff">1</span> <span style="color:#75715e"># Set up Counter</span>
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e"># </span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">for</span> (f <span style="color:#66d9ef">in</span> <span style="color:#ae81ff">1</span><span style="color:#f92672">:</span><span style="color:#a6e22e">length</span>(files)) {
+</span></span><span style="display:flex;"><span>  curr_route <span style="color:#f92672">&lt;-</span> <span style="color:#a6e22e">readGPX</span>(files[f])
+</span></span><span style="display:flex;"><span><span style="color:#75715e"># Treat interrupted GPS paths as separate routes (useful if you occasionally stop running..walk for a bit, and start again like I do.)</span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">for</span> (i <span style="color:#66d9ef">in</span> curr_route<span style="color:#f92672">$</span>tracks[[1]]) {
+</span></span><span style="display:flex;"><span>  c <span style="color:#f92672">&lt;-</span> c <span style="color:#f92672">+</span> <span style="color:#ae81ff">1</span>
+</span></span><span style="display:flex;"><span>  location <span style="color:#f92672">&lt;-</span> i
+</span></span><span style="display:flex;"><span>  file <span style="color:#f92672">&lt;-</span> <span style="color:#a6e22e">c</span>(file,<span style="color:#a6e22e">rep</span>(files[f], <span style="color:#a6e22e">dim</span>(location)[1])) 
+</span></span><span style="display:flex;"><span>  index <span style="color:#f92672">&lt;-</span> <span style="color:#a6e22e">c</span>(index, <span style="color:#a6e22e">rep</span>(c, <span style="color:#a6e22e">dim</span>(location)[1]))
+</span></span><span style="display:flex;"><span>  latitude <span style="color:#f92672">&lt;-</span> <span style="color:#a6e22e">c</span>(latitude, location<span style="color:#f92672">$</span>lat)
+</span></span><span style="display:flex;"><span>  longitude <span style="color:#f92672">&lt;-</span> <span style="color:#a6e22e">c</span>(longitude, location<span style="color:#f92672">$</span>lon)
+</span></span><span style="display:flex;"><span>}
+</span></span><span style="display:flex;"><span>}
+</span></span><span style="display:flex;"><span>routes <span style="color:#f92672">&lt;-</span> <span style="color:#a6e22e">data.frame</span>(<span style="color:#a6e22e">cbind</span>(index, latitude, longitude,file))
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e"># Because the routes dataframe takes a while to generate for some folks - save it!</span>
+</span></span><span style="display:flex;"><span><span style="color:#a6e22e">save</span>(routes, file<span style="color:#f92672">=</span><span style="color:#e6db74">&#34;routes.Rdata&#34;</span>)
+</span></span><span style="display:flex;"><span><span style="color:#75715e"># Use to load as needed.</span>
+</span></span><span style="display:flex;"><span><span style="color:#a6e22e">load</span>(<span style="color:#e6db74">&#34;routes.Rdata&#34;</span>)
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e"># Fix data types</span>
+</span></span><span style="display:flex;"><span>routes<span style="color:#f92672">$</span>file <span style="color:#f92672">&lt;-</span> <span style="color:#a6e22e">as.character</span>(routes<span style="color:#f92672">$</span>file)
+</span></span><span style="display:flex;"><span>routes<span style="color:#f92672">$</span>latitude <span style="color:#f92672">&lt;-</span> <span style="color:#a6e22e">as.numeric</span>(<span style="color:#a6e22e">levels</span>(routes<span style="color:#f92672">$</span>latitude)[routes<span style="color:#f92672">$</span>latitude])
+</span></span><span style="display:flex;"><span>routes<span style="color:#f92672">$</span>longitude <span style="color:#f92672">&lt;-</span> <span style="color:#a6e22e">as.numeric</span>(<span style="color:#a6e22e">levels</span>(routes<span style="color:#f92672">$</span>longitude)[routes<span style="color:#f92672">$</span>longitude])
+</span></span><span style="display:flex;"><span>routes <span style="color:#f92672">&lt;-</span> <span style="color:#a6e22e">transform</span>(routes, index <span style="color:#f92672">=</span> <span style="color:#a6e22e">as.numeric</span>(index))
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e"># Load Meta Data</span>
+</span></span><span style="display:flex;"><span>meta_data <span style="color:#f92672">&lt;-</span> <span style="color:#a6e22e">read.csv</span>(<span style="color:#e6db74">&#34;cardioActivities.csv&#34;</span>, stringsAsFactors<span style="color:#f92672">=</span><span style="color:#66d9ef">FALSE</span>)
+</span></span><span style="display:flex;"><span>meta_data <span style="color:#f92672">&lt;-</span> <span style="color:#a6e22e">rename</span>(meta_data, <span style="color:#a6e22e">c</span>(<span style="color:#e6db74">&#34;GPX.File&#34;</span> <span style="color:#f92672">=</span> <span style="color:#e6db74">&#34;file&#34;</span>))
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e"># Bind routes</span>
+</span></span><span style="display:flex;"><span>routes <span style="color:#f92672">&lt;-</span> <span style="color:#a6e22e">left_join</span>(routes, meta_data, by<span style="color:#f92672">=</span><span style="color:#e6db74">&#34;file&#34;</span>) <span style="color:#f92672">%.%</span>
+</span></span><span style="display:flex;"><span>  <span style="color:#a6e22e">arrange</span>(index)
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e"># Use this function specify activity color if you have multiple activities.</span>
+</span></span><span style="display:flex;"><span>activity_color <span style="color:#f92672">&lt;-</span> <span style="color:#66d9ef">function</span>(activity) {
+</span></span><span style="display:flex;"><span>  <span style="color:#66d9ef">if</span> (activity<span style="color:#f92672">==</span><span style="color:#e6db74">&#34;Cycling&#34;</span>) {
+</span></span><span style="display:flex;"><span>    color <span style="color:#f92672">=</span> <span style="color:#e6db74">&#34;#00000060&#34;</span>
+</span></span><span style="display:flex;"><span>  } <span style="color:#66d9ef">else</span> <span style="color:#66d9ef">if</span> (activity<span style="color:#f92672">==</span><span style="color:#e6db74">&#34;Hiking&#34;</span>) {
+</span></span><span style="display:flex;"><span>    color <span style="color:#f92672">=</span> <span style="color:#e6db74">&#34;#00000060&#34;</span>
+</span></span><span style="display:flex;"><span>  } <span style="color:#66d9ef">else</span> {
+</span></span><span style="display:flex;"><span>    color <span style="color:#f92672">=</span> <span style="color:#e6db74">&#34;#0080ff60&#34;</span>
+</span></span><span style="display:flex;"><span>  }
+</span></span><span style="display:flex;"><span>  color
+</span></span><span style="display:flex;"><span>}
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e"># Identify clusters of points, which will correspond to locations you have run. For example,</span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e"># I have run in Boston, Iowa City, Chicago, and a few other cities. You will want to set the minimum krange</span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e"># to the number of cities you have run in (5 in my case).</span>
+</span></span><span style="display:flex;"><span>clusters <span style="color:#f92672">&lt;-</span> <span style="color:#a6e22e">pamk</span>(routes[,<span style="color:#a6e22e">c</span>(<span style="color:#e6db74">&#34;latitude&#34;</span>, <span style="color:#e6db74">&#34;longitude&#34;</span>)], krange<span style="color:#f92672">=</span>num_locations<span style="color:#f92672">:</span><span style="color:#ae81ff">20</span>, diss<span style="color:#f92672">=</span>T, usepam<span style="color:#f92672">=</span>F)<span style="color:#f92672">$</span>pamobject<span style="color:#f92672">$</span>medoids
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e"># Plot Everything</span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">for</span> (r <span style="color:#66d9ef">in</span> <span style="color:#ae81ff">1</span><span style="color:#f92672">:</span><span style="color:#a6e22e">max</span>(<span style="color:#a6e22e">row</span>(clusters))) {
+</span></span><span style="display:flex;"><span>  <span style="color:#a6e22e">print</span>(r)
+</span></span><span style="display:flex;"><span>  lat_range <span style="color:#f92672">&lt;-</span> clusters[r,][1] <span style="color:#f92672">+</span> <span style="color:#a6e22e">rnorm</span>(<span style="color:#ae81ff">20</span>, sd<span style="color:#f92672">=</span><span style="color:#ae81ff">0.1</span>)
+</span></span><span style="display:flex;"><span>  lon_range <span style="color:#f92672">&lt;-</span>clusters[r,][2] <span style="color:#f92672">+</span> <span style="color:#a6e22e">rnorm</span>(<span style="color:#ae81ff">20</span>, sd<span style="color:#f92672">=</span><span style="color:#ae81ff">0.1</span>)
+</span></span><span style="display:flex;"><span>  setroutes <span style="color:#f92672">&lt;-</span> <span style="color:#a6e22e">filter</span>(routes, (latitude <span style="color:#f92672">&gt;</span> <span style="color:#a6e22e">min</span>(lat_range) <span style="color:#f92672">&amp;</span> latitude <span style="color:#f92672">&lt;</span> <span style="color:#a6e22e">max</span>(lat_range)),
+</span></span><span style="display:flex;"><span>                      longitude <span style="color:#f92672">&gt;</span> <span style="color:#a6e22e">min</span>(lon_range) <span style="color:#f92672">&amp;</span>  longitude <span style="color:#f92672">&lt;</span> <span style="color:#a6e22e">max</span>(lon_range))
+</span></span><span style="display:flex;"><span>  
+</span></span><span style="display:flex;"><span>  routeIds <span style="color:#f92672">&lt;-</span> <span style="color:#a6e22e">unique</span>(setroutes<span style="color:#f92672">$</span>index)
+</span></span><span style="display:flex;"><span>  
+</span></span><span style="display:flex;"><span>  <span style="color:#75715e"># Albers projection</span>
+</span></span><span style="display:flex;"><span>  locProj <span style="color:#f92672">&lt;-</span> <span style="color:#a6e22e">mapproject</span>(setroutes<span style="color:#f92672">$</span>longitude, setroutes<span style="color:#f92672">$</span>latitude, <span style="color:#e6db74">&#34;rectangular&#34;</span>, par<span style="color:#f92672">=</span><span style="color:#ae81ff">38</span>)
+</span></span><span style="display:flex;"><span>  setroutes<span style="color:#f92672">$</span>latproj <span style="color:#f92672">&lt;-</span> locProj<span style="color:#f92672">$</span>x
+</span></span><span style="display:flex;"><span>  setroutes<span style="color:#f92672">$</span>lonproj <span style="color:#f92672">&lt;-</span> locProj<span style="color:#f92672">$</span>y
+</span></span><span style="display:flex;"><span>  
+</span></span><span style="display:flex;"><span>  
+</span></span><span style="display:flex;"><span>  <span style="color:#75715e"># Map the projected points</span>
+</span></span><span style="display:flex;"><span>  <span style="color:#a6e22e">pdf</span>(<span style="color:#a6e22e">sprintf</span>(<span style="color:#e6db74">&#34;%s-all.pdf&#34;</span>, r))
+</span></span><span style="display:flex;"><span>  
+</span></span><span style="display:flex;"><span>  <span style="color:#a6e22e">plot</span>(setroutes<span style="color:#f92672">$</span>latproj, setroutes<span style="color:#f92672">$</span>lonproj, type<span style="color:#f92672">=</span><span style="color:#e6db74">&#34;n&#34;</span>, asp<span style="color:#f92672">=</span><span style="color:#ae81ff">1</span>, axes<span style="color:#f92672">=</span><span style="color:#66d9ef">FALSE</span>, xlab<span style="color:#f92672">=</span><span style="color:#e6db74">&#34;&#34;</span>, ylab<span style="color:#f92672">=</span><span style="color:#e6db74">&#34;&#34;</span>)
+</span></span><span style="display:flex;"><span>  <span style="color:#66d9ef">for</span> (i <span style="color:#66d9ef">in</span> routeIds) {
+</span></span><span style="display:flex;"><span>    currRoute <span style="color:#f92672">&lt;-</span> <span style="color:#a6e22e">subset</span>(setroutes, index<span style="color:#f92672">==</span>i)
+</span></span><span style="display:flex;"><span>    <span style="color:#a6e22e">lines</span>(currRoute<span style="color:#f92672">$</span>latproj, currRoute<span style="color:#f92672">$</span>lonproj, col<span style="color:#f92672">=</span><span style="color:#a6e22e">activity_color</span>(currRoute<span style="color:#f92672">$</span>Type), lwd<span style="color:#f92672">=</span><span style="color:#ae81ff">0.4</span>)
+</span></span><span style="display:flex;"><span>  }
+</span></span><span style="display:flex;"><span>  <span style="color:#a6e22e">dev.off</span>()
+</span></span><span style="display:flex;"><span>}
+</span></span></code></pre></div></div>
   
         <div id='comments'></div>
   
@@ -249,15 +272,15 @@ clusters <span style="color:#f92672">&lt;-</span> <span style="color:#a6e22e">pa
 
   <div class='cb'></div>
 <footer class="content-width mt3 mb4 f6 center ph3 gray tc tl-l">
-    <a href="http://creativecommons.org/licenses/by/3.0/deed.en_US" class='cc'>CC</a>
+    <a href="https://creativecommons.org/licenses/by-sa/4.0/" class='cc' title="Creative Commons Attribution-ShareAlike 4.0 International License">CC</a>
     <br /><br />
 </footer>
   
 
 
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/tocbot/4.4.2/tocbot.min.js"></script>
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/tocbot/4.4.2/tocbot.css">
+<script src="/vendor/tocbot/tocbot.min.d40d0ac62013e692bc18358b968815c91339211cf6df1da77dee2bd3db34b7fa.js" integrity="sha256-1A0KxiAT5pK8GDWLlogVyRM5IRz23x2nfe4r09s0t/o="></script>
+<link rel="stylesheet" href="/vendor/tocbot/tocbot.cd3374afed0e29a22fdb1a9e34d218c4d934a5627af88a8f19cd620e0573585d.css" integrity="sha256-zTN0r&#43;0OKaIv2xqeNNIYxNk0pWJ6&#43;IqPGc1iDgVzWF0=">
 <style>.is-active-link::before { background-color: var(--secondary-color); }</style>
 
 
@@ -311,7 +334,7 @@ if (document.getElementById("contents-list") !== null && document.getElementsByC
 
 
 
-  <script src='https://www.danielecook.com/js/instantclick.js' integrity="" data-no-instant></script>
+  <script src='/js/instantclick.bef6d6fc548b159f3ba2e041e0573beee74ec149a61f0dc5ba22239f80a6830d.js' integrity="sha256-vvbW/FSLFZ87ouBB4Fc77udOwUmmHw3FuiIjn4Cmgw0=" data-no-instant></script>
     <script data-no-instant>
 
     function utterances(index) {
@@ -332,20 +355,6 @@ if (document.getElementById("contents-list") !== null && document.getElementsByC
         utterances(location.pathname + location.search)
     });
 
-
-    (function (i, s, o, g, r, a, m) {
-        i['GoogleAnalyticsObject'] = r; i[r] = i[r] || function () {
-            (i[r].q = i[r].q || []).push(arguments)
-        }, i[r].l = 1 * new Date(); a = s.createElement(o),
-            m = s.getElementsByTagName(o)[0]; a.async = 1; a.src = g; m.parentNode.insertBefore(a, m)
-        })(window, document, 'script', 'https://www.google-analytics.com/analytics.js', 'ga');
-
-        ga('create', 'UA-39176354-1', 'auto');
-
-        InstantClick.on('change', function() {
-            ga('send', 'pageview', location.pathname + location.search);
-      });
-       
 
     InstantClick.init();
     </script>

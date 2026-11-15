@@ -9,10 +9,12 @@
   <meta content='Using GNU-Parallel for bioinformatics - Daniel E. Cook' property='og:title' />
 
 
-<meta property="og:description" content="GNU Parallel is an indispensible tool for speeding up bioinformatics. It allows you to easily parallelize commands. Below, I detail some of the basics regarding how it is used and how it can be applied to bioinformatics.
-Many HPC clusters will have GNU-Parallel pre-installed or available as a module. You can also install it using homebrew or other package managers.
-Basic Usage Lets start with a basic example:
-seq 1 5 | parallel -j 4 echo Here we are (1) Printing a sequence of numbers from 1 to 5, and (2) piping this data into parallel." />
+<meta property="og:description" content="GNU Parallel is an indispensable tool for speeding up bioinformatics. It allows you to easily parallelize commands. Below, I detail some of the basics regarding how it is used and how it can be applied to bioinformatics.
+Many HPC clusters will have GNU-Parallel pre-installed or available as a module. You can also install it using Homebrew or other package managers.
+Basic Usage
+Let&rsquo;s start with a basic example:
+seq 1 5 | parallel -j 4 echo
+Here we are (1) printing a sequence of numbers from 1 to 5, and (2) piping this data into parallel. We have provided the command echo, which will be parallelized across -j=4 jobs. We can see what this looks like by using the --dry-run flag, which prints the commands to be run." />
 <meta property="og:type" content="article" />
 <meta property="og:url" content="https://www.danielecook.com/using-gnu-parallel-for-bioinformatics/" />
 
@@ -21,14 +23,19 @@ seq 1 5 | parallel -j 4 echo Here we are (1) Printing a sequence of numbers from
 
 <meta property="article:modified_time" content="2019-09-27T01:30:53&#43;00:00"/>
 
+<meta property="og:site_name" content="Daniel E. Cook" />
 
 
 
 
+<meta property="article:section" content="posts" />
+
+  <meta property="article:tag" content="bioinformatics" />
+  <meta property="article:tag" content="tutorial" />
+  <meta property="article:tag" content="bash" />
 
 
-
-<meta name="generator" content="Hugo 0.69.1" />
+<meta name="generator" content="Hugo 0.170.0">
 
 <style type="text/css">/*https://coolors.co/afd5aa-f0f2ef-a69f98-3d3d3d-8c6057*/
 :root {
@@ -40,8 +47,8 @@ seq 1 5 | parallel -j 4 echo Here we are (1) Printing a sequence of numbers from
   --background-color: #fff;
   --max-width: 850px;
 }</style>
-<link href='https://www.danielecook.com/css/tachyons.min.min.css' integrity="" rel="stylesheet" media="screen">
-<link href='https://www.danielecook.com/css/styles.min.css' integrity="" rel="stylesheet" media="screen">
+<link href='/css/tachyons.min.min.26bdac78ece02d33477c6e15098a92672062ca8c56e81dea8452cc0b5ea4c900.css' integrity="sha256-Jr2seOzgLTNHfG4VCYqSZyBiyoxW6B3qhFLMC16kyQA=" rel="stylesheet" media="screen">
+<link href='/css/styles.min.6f8a297dd167fd2f3a27bc7383f9a84d2da2303f66193ba841ceb6c5d6b3b315.css' integrity="sha256-b4opfdFn/S86J7xzg/moTS2iMD9mGTuoQc62xdazsxU=" rel="stylesheet" media="screen">
 
 
 <link rel="icon" 
@@ -88,144 +95,142 @@ type="image/x-icon"/>
     
   </p>
   
-  <div class="lh-copy post-content"><p><a href="https://www.gnu.org/software/parallel/">GNU Parallel</a> is an indispensible tool for speeding up bioinformatics. It allows you to easily parallelize commands. Below, I detail some of the basics regarding how it is used and how it can be applied to bioinformatics.</p>
-<p>Many HPC clusters will have GNU-Parallel pre-installed or available as a module. You can also install it using <a href="brew.sh">homebrew</a> or other package managers.</p>
+  <div class="lh-copy post-content"><p><a href="https://www.gnu.org/software/parallel/">GNU Parallel</a> is an indispensable tool for speeding up bioinformatics. It allows you to easily parallelize commands. Below, I detail some of the basics regarding how it is used and how it can be applied to bioinformatics.</p>
+<p>Many HPC clusters will have GNU-Parallel pre-installed or available as a module. You can also install it using <a href="https://brew.sh">Homebrew</a> or other package managers.</p>
 <h1 id="basic-usage">Basic Usage</h1>
-<p>Lets start with a basic example:</p>
-<div class="highlight"><pre style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4"><code class="language-bash" data-lang="bash">seq <span style="color:#ae81ff">1</span> <span style="color:#ae81ff">5</span> | parallel -j <span style="color:#ae81ff">4</span> echo
-</code></pre></div><p>Here we are (1) Printing a sequence of numbers from 1 to 5, and (2) piping this data into <code>parallel</code>. We have provided the command <code>echo</code> which will be parallelized across <code>-j=4</code> jobs. We can see what this looks like by using the <code>--dry-run</code> flag which prints the commands to be run.</p>
-<div class="highlight"><pre style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4"><code class="language-bash" data-lang="bash">seq <span style="color:#ae81ff">1</span> <span style="color:#ae81ff">5</span> | parallel --dry-run -j <span style="color:#ae81ff">4</span> echo
-</code></pre></div><div class="highlight"><pre style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4"><code class="language-fallback" data-lang="fallback">echo 3
-echo 4
-echo 5
-echo 2
-echo 1
-</code></pre></div><p>The results are out of order! This is due to the nature of parallelization. Not all &ldquo;jobs&rdquo; initiate or take the same amount of time so it is common to observe outputs in a different order. We can enforce a &ldquo;first in first out&rdquo; result set by using the <code>-k</code> flag. Lets see what the <strong>output</strong> looks like by removing the <code>--dry-run</code> flag:</p>
-<div class="highlight"><pre style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4"><code class="language-bash" data-lang="bash">seq <span style="color:#ae81ff">1</span> <span style="color:#ae81ff">5</span> | parallel -j <span style="color:#ae81ff">4</span> -k echo
-</code></pre></div><div class="highlight"><pre style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4"><code class="language-fallback" data-lang="fallback">1
-2
-3
-4
-5
-</code></pre></div><p>Like any other command, you can send this output to a file:</p>
-<div class="highlight"><pre style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4"><code class="language-bash" data-lang="bash">seq <span style="color:#ae81ff">1</span> <span style="color:#ae81ff">5</span> | parallel -j <span style="color:#ae81ff">4</span> -k echo &gt; out.txt
-</code></pre></div><h2 id="-j"><code>-j</code></h2>
-<p>In order for GNU Parllel to work, you want to have a multi-core CPU. Parallelizing across more cores than you have available can actually make performance <strong>worse</strong>, so it is important to tune the <code>-j</code> parameter to the number of cores available.</p>
+<p>Let&rsquo;s start with a basic example:</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-bash" data-lang="bash"><span style="display:flex;"><span>seq <span style="color:#ae81ff">1</span> <span style="color:#ae81ff">5</span> | parallel -j <span style="color:#ae81ff">4</span> echo
+</span></span></code></pre></div><p>Here we are (1) printing a sequence of numbers from 1 to 5, and (2) piping this data into <code>parallel</code>. We have provided the command <code>echo</code>, which will be parallelized across <code>-j=4</code> jobs. We can see what this looks like by using the <code>--dry-run</code> flag, which prints the commands to be run.</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-bash" data-lang="bash"><span style="display:flex;"><span>seq <span style="color:#ae81ff">1</span> <span style="color:#ae81ff">5</span> | parallel --dry-run -j <span style="color:#ae81ff">4</span> echo
+</span></span></code></pre></div><div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-fallback" data-lang="fallback"><span style="display:flex;"><span>echo 3
+</span></span><span style="display:flex;"><span>echo 4
+</span></span><span style="display:flex;"><span>echo 5
+</span></span><span style="display:flex;"><span>echo 2
+</span></span><span style="display:flex;"><span>echo 1
+</span></span></code></pre></div><p>The results are out of order! This is due to the nature of parallelization. Not all &ldquo;jobs&rdquo; initiate or take the same amount of time, so it is common to observe outputs in a different order. We can enforce a &ldquo;first in first out&rdquo; result set by using the <code>-k</code> flag. Let&rsquo;s see what the <strong>output</strong> looks like by removing the <code>--dry-run</code> flag:</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-bash" data-lang="bash"><span style="display:flex;"><span>seq <span style="color:#ae81ff">1</span> <span style="color:#ae81ff">5</span> | parallel -j <span style="color:#ae81ff">4</span> -k echo
+</span></span></code></pre></div><div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-fallback" data-lang="fallback"><span style="display:flex;"><span>1
+</span></span><span style="display:flex;"><span>2
+</span></span><span style="display:flex;"><span>3
+</span></span><span style="display:flex;"><span>4
+</span></span><span style="display:flex;"><span>5
+</span></span></code></pre></div><p>Like any other command, you can send this output to a file:</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-bash" data-lang="bash"><span style="display:flex;"><span>seq <span style="color:#ae81ff">1</span> <span style="color:#ae81ff">5</span> | parallel -j <span style="color:#ae81ff">4</span> -k echo &gt; out.txt
+</span></span></code></pre></div><h2 id="-j"><code>-j</code></h2>
+<p>In order for GNU Parallel to work, you want to have a multi-core CPU. Parallelizing across more cores than you have available can actually make performance <strong>worse</strong>, so it is important to tune the <code>-j</code> parameter to the number of cores available.</p>
 <p>Luckily, parallel allows you to specify <code>-j</code> using a percentage of cores or as a number relative to the total number of cores. For example:</p>
-<div class="highlight"><pre style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4"><code class="language-bash" data-lang="bash">parallel -j 100% <span style="color:#75715e"># Uses 100% of cores.</span>
-parallel -j -1 <span style="color:#75715e"># Uses 1 less than the total number of cores.</span>
-parallel -j +1 <span style="color:#75715e"># Parallelize across the number of cores + 1</span>
-</code></pre></div><h2 id="use--for-args">Use <code>:::</code> for args</h2>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-bash" data-lang="bash"><span style="display:flex;"><span>parallel -j 100% <span style="color:#75715e"># Uses 100% of cores.</span>
+</span></span><span style="display:flex;"><span>parallel -j -1 <span style="color:#75715e"># Uses 1 less than the total number of cores.</span>
+</span></span><span style="display:flex;"><span>parallel -j +1 <span style="color:#75715e"># Parallelize across the number of cores + 1</span>
+</span></span></code></pre></div><h2 id="use--for-args">Use <code>:::</code> for args</h2>
 <p>Use <code>:::</code> to specify arguments derived from commands or lists.</p>
-<div class="highlight"><pre style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4"><code class="language-bash" data-lang="bash">parallel -j <span style="color:#ae81ff">4</span> -k echo ::: <span style="color:#e6db74">`</span>seq <span style="color:#ae81ff">1</span> 5<span style="color:#e6db74">`</span>
-</code></pre></div><p><strong>Note</strong> - There are limits to the number of arguments you can provide with a process substitution as shown above. In these instances, it may be better to pipe arguments or use a file (below) rather than supply them with a process substitution:</p>
-<div class="highlight"><pre style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4"><code class="language-bash" data-lang="bash">seq <span style="color:#ae81ff">1</span> <span style="color:#ae81ff">5</span> | parallel -j <span style="color:#ae81ff">4</span> -k echo
-</code></pre></div><h2 id="use--for-args-within-files">Use <code>::::</code> for args within files</h2>
-<p>For large argument lists you can specify a file with a list of arguments. Specify a file of arguments (one per line) using <code>::::</code>.</p>
-<div class="highlight"><pre style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4"><code class="language-bash" data-lang="bash">parallel -j <span style="color:#ae81ff">4</span> -k echo :::: my_args.txt
-</code></pre></div><h2 id="use-">Use `</h2>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-bash" data-lang="bash"><span style="display:flex;"><span>parallel -j <span style="color:#ae81ff">4</span> -k echo ::: <span style="color:#e6db74">`</span>seq <span style="color:#ae81ff">1</span> 5<span style="color:#e6db74">`</span>
+</span></span></code></pre></div><p><strong>Note</strong> - There are limits to the number of arguments you can provide with a process substitution as shown above. In these instances, it may be better to pipe arguments or use a file (below) rather than supply them with a process substitution:</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-bash" data-lang="bash"><span style="display:flex;"><span>seq <span style="color:#ae81ff">1</span> <span style="color:#ae81ff">5</span> | parallel -j <span style="color:#ae81ff">4</span> -k echo
+</span></span></code></pre></div><h2 id="use--for-args-within-files">Use <code>::::</code> for args within files</h2>
+<p>For large argument lists, you can specify a file with a list of arguments. Specify a file of arguments (one per line) using <code>::::</code>.</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-bash" data-lang="bash"><span style="display:flex;"><span>parallel -j <span style="color:#ae81ff">4</span> -k echo :::: my_args.txt
+</span></span></code></pre></div><h2 id="use--to-specify-argument-variables">Use <code>{}</code> to specify argument variables</h2>
 <p>By default, <code>parallel</code> assumes the arguments are placed at the end of the input command, but you can explicitly define where arguments are substituted using <code>{}</code>:</p>
-<div class="highlight"><pre style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4"><code class="language-bash" data-lang="bash">parallel --dry-run -j <span style="color:#ae81ff">4</span> -k echo <span style="color:#ae81ff">\&#34;</span><span style="color:#f92672">{}</span> <span style="color:#e6db74">&#34;&lt;-- a number&#34;</span><span style="color:#ae81ff">\&#34;</span> ::: <span style="color:#e6db74">`</span>seq <span style="color:#ae81ff">1</span> 5<span style="color:#e6db74">`</span>
-</code></pre></div><div class="highlight"><pre style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4"><code class="language-fallback" data-lang="fallback">echo &#34;1 &lt;-- a number&#34;
-echo &#34;2 &lt;-- a number&#34;
-echo &#34;3 &lt;-- a number&#34;
-echo &#34;4 &lt;-- a number&#34;
-echo &#34;5 &lt;-- a number&#34;
-</code></pre></div><p>Notice that we are having to escape quotes - there are ways around this.</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-bash" data-lang="bash"><span style="display:flex;"><span>parallel --dry-run -j <span style="color:#ae81ff">4</span> -k echo <span style="color:#ae81ff">\&#34;</span><span style="color:#f92672">{}</span> <span style="color:#e6db74">&#34;&lt;-- a number&#34;</span><span style="color:#ae81ff">\&#34;</span> ::: <span style="color:#e6db74">`</span>seq <span style="color:#ae81ff">1</span> 5<span style="color:#e6db74">`</span>
+</span></span></code></pre></div><div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-fallback" data-lang="fallback"><span style="display:flex;"><span>echo &#34;1 &lt;-- a number&#34;
+</span></span><span style="display:flex;"><span>echo &#34;2 &lt;-- a number&#34;
+</span></span><span style="display:flex;"><span>echo &#34;3 &lt;-- a number&#34;
+</span></span><span style="display:flex;"><span>echo &#34;4 &lt;-- a number&#34;
+</span></span><span style="display:flex;"><span>echo &#34;5 &lt;-- a number&#34;
+</span></span></code></pre></div><p>Notice that we are having to escape quotes - there are ways around this.</p>
 <h2 id="combinatorials">Combinatorials</h2>
 <p>You can keep adding <code>:::</code> and <code>::::</code> to add additional arguments, and these will be combined to generate all possible combinations. This is extremely useful for testing commands with different combinations of input parameters.</p>
-<div class="highlight"><pre style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4"><code class="language-bash" data-lang="bash">parallel --dry-run -k -j <span style="color:#ae81ff">4</span> Rscript run_analysis.R <span style="color:#f92672">{</span>1<span style="color:#f92672">}</span> <span style="color:#f92672">{</span>2<span style="color:#f92672">}</span> ::: <span style="color:#e6db74">`</span>seq <span style="color:#ae81ff">1</span> 2<span style="color:#e6db74">`</span> ::: A B C
-</code></pre></div><div class="highlight"><pre style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4"><code class="language-fallback" data-lang="fallback">Rscript run_analysis.R 1 A
-Rscript run_analysis.R 1 B
-Rscript run_analysis.R 1 C
-Rscript run_analysis.R 2 A
-Rscript run_analysis.R 2 B
-Rscript run_analysis.R 2 C
-</code></pre></div><h2 id="parallelize-functions">Parallelize Functions</h2>
-<p>In some cases, you want to perform a series of commands. For example, the code below compute the number of ATCGs of the complement of a DNA sequence.</p>
-<div class="highlight"><pre style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4"><code class="language-bash" data-lang="bash">echo <span style="color:#e6db74">&#34;ATTA&#34;</span> |  tr ATCG TAGC | <span style="color:#ae81ff">\
-</span><span style="color:#ae81ff"></span>    python -c <span style="color:#e6db74">&#34;import sys; o=sys.stdin.read().strip(); print(o, o.count(&#39;T&#39;), o.count(&#39;G&#39;), o.count(&#39;C&#39;), o.count(&#39;A&#39;))&#34;</span>
-</code></pre></div><p>This command has two operations. While is it possible to incorporate this into a &lsquo;one-liner&rsquo;, it is far easier to create a bash function, export it, and use that as input.</p>
-<div class="highlight"><pre style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4"><code class="language-shell" data-lang="shell"><span style="color:#66d9ef">function</span> count_nts <span style="color:#f92672">{</span>
-    <span style="color:#75715e"># $1 is the first argument passed to the function</span>
-    echo $1 | tr ATCG TAGC | <span style="color:#ae81ff">\
-</span><span style="color:#ae81ff"></span>    python -c <span style="color:#e6db74">&#34;import sys; o=sys.stdin.read().strip(); print(o, o.count(&#39;T&#39;), o.count(&#39;G&#39;), o.count(&#39;C&#39;), o.count(&#39;A&#39;))&#34;</span>
-<span style="color:#f92672">}</span>
-
-<span style="color:#75715e"># Use the `-f` flag to export functions</span>
-export -f count_nts
-
-parallel -j <span style="color:#ae81ff">4</span> count_nts ::: TAAT TTT AAAAT GCGCAT | tr <span style="color:#e6db74">&#39; &#39;</span> <span style="color:#e6db74">&#39;\t&#39;</span>
-
-</code></pre></div><p>With the basics down, lets see how we can use parallel to speed up bioinformatics.</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-bash" data-lang="bash"><span style="display:flex;"><span>parallel --dry-run -k -j <span style="color:#ae81ff">4</span> Rscript run_analysis.R <span style="color:#f92672">{</span>1<span style="color:#f92672">}</span> <span style="color:#f92672">{</span>2<span style="color:#f92672">}</span> ::: <span style="color:#e6db74">`</span>seq <span style="color:#ae81ff">1</span> 2<span style="color:#e6db74">`</span> ::: A B C
+</span></span></code></pre></div><div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-csv" data-lang="csv"><span style="display:flex;"><span><span style="color:#e6db74">Rscript run_analysis.R 1 A</span>
+</span></span><span style="display:flex;"><span><span style="color:#e6db74">Rscript run_analysis.R 1 B</span>
+</span></span><span style="display:flex;"><span><span style="color:#e6db74">Rscript run_analysis.R 1 C</span>
+</span></span><span style="display:flex;"><span><span style="color:#e6db74">Rscript run_analysis.R 2 A</span>
+</span></span><span style="display:flex;"><span><span style="color:#e6db74">Rscript run_analysis.R 2 B</span>
+</span></span><span style="display:flex;"><span><span style="color:#e6db74">Rscript run_analysis.R 2 C</span>
+</span></span></code></pre></div><h2 id="parallelize-functions">Parallelize Functions</h2>
+<p>In some cases, you want to perform a series of commands. For example, the code below computes the number of ATCGs of the complement of a DNA sequence.</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-bash" data-lang="bash"><span style="display:flex;"><span>echo <span style="color:#e6db74">&#34;ATTA&#34;</span> |  tr ATCG TAGC | <span style="color:#ae81ff">\
+</span></span></span><span style="display:flex;"><span>    python -c <span style="color:#e6db74">&#34;import sys; o=sys.stdin.read().strip(); print(o, o.count(&#39;T&#39;), o.count(&#39;G&#39;), o.count(&#39;C&#39;), o.count(&#39;A&#39;))&#34;</span>
+</span></span></code></pre></div><p>This command has two operations. While it is possible to incorporate this into a &lsquo;one-liner&rsquo;, it is far easier to create a bash function, export it, and use that as input.</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-shell" data-lang="shell"><span style="display:flex;"><span><span style="color:#66d9ef">function</span> count_nts <span style="color:#f92672">{</span>
+</span></span><span style="display:flex;"><span>    <span style="color:#75715e"># $1 is the first argument passed to the function</span>
+</span></span><span style="display:flex;"><span>    echo $1 | tr ATCG TAGC | <span style="color:#ae81ff">\
+</span></span></span><span style="display:flex;"><span>    python -c <span style="color:#e6db74">&#34;import sys; o=sys.stdin.read().strip(); print(o, o.count(&#39;T&#39;), o.count(&#39;G&#39;), o.count(&#39;C&#39;), o.count(&#39;A&#39;))&#34;</span>
+</span></span><span style="display:flex;"><span><span style="color:#f92672">}</span>
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e"># Use the `-f` flag to export functions</span>
+</span></span><span style="display:flex;"><span>export -f count_nts
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>parallel -j <span style="color:#ae81ff">4</span> count_nts ::: TAAT TTT AAAAT GCGCAT | tr <span style="color:#e6db74">&#39; &#39;</span> <span style="color:#e6db74">&#39;\t&#39;</span>
+</span></span></code></pre></div><p>With the basics down, let&rsquo;s see how we can use parallel to speed up bioinformatics.</p>
 <h1 id="gnu-parallel-for-variant-calling">GNU Parallel for Variant Calling</h1>
-<p>When working with BAMs or VCFs you can parallelize across chromosomes. Most variant callers or annotation tools allow you to operate on a single chromosome at a time by specifying a region. This allows us to apply a <code>split-apply-combine</code> strategy by splitting by chromosome, operating on each chromosome, and combining the results at the end.</p>
-<h2 id="__split__-chromosomes-from-a-bam"><strong>Split</strong> chromosomes from a BAM</h2>
-<div class="highlight"><pre style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4"><code class="language-bash" data-lang="bash">
-chrom_list<span style="color:#f92672">=</span><span style="color:#e6db74">`</span>samtools idxstats in.bam | cut -f <span style="color:#ae81ff">1</span> | grep -v <span style="color:#e6db74">&#39;*&#39;</span><span style="color:#e6db74">`</span>
-
-<span style="color:#75715e"># For c. elegans you can would see the following 7</span>
-<span style="color:#75715e"># I</span>
-<span style="color:#75715e"># II</span>
-<span style="color:#75715e"># III</span>
-<span style="color:#75715e"># IV</span>
-<span style="color:#75715e"># V</span>
-<span style="color:#75715e"># X</span>
-<span style="color:#75715e"># MtDNA</span>
-</code></pre></div><p>We can create a function so this operation is easier going forward:</p>
-<div class="highlight"><pre style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4"><code class="language-bash" data-lang="bash"><span style="color:#66d9ef">function</span> bam_chromosomes <span style="color:#f92672">{</span>
-    samtools idxstats $1 | cut -f <span style="color:#ae81ff">1</span> | grep -v <span style="color:#e6db74">&#39;*&#39;</span>
-<span style="color:#f92672">}</span>
-</code></pre></div><h2 id="__apply__-an-operation-to-each-chromosome"><strong>Apply</strong> an operation to each chromosome</h2>
+<p>When working with BAMs or VCFs, you can parallelize across chromosomes. Most variant callers or annotation tools allow you to operate on a single chromosome at a time by specifying a region. This allows us to apply a <code>split-apply-combine</code> strategy by splitting by chromosome, operating on each chromosome, and combining the results at the end.</p>
+<h2 id="split-chromosomes-from-a-bam"><strong>Split</strong> chromosomes from a BAM</h2>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-bash" data-lang="bash"><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>chrom_list<span style="color:#f92672">=</span><span style="color:#e6db74">`</span>samtools idxstats in.bam | cut -f <span style="color:#ae81ff">1</span> | grep -v <span style="color:#e6db74">&#39;*&#39;</span><span style="color:#e6db74">`</span>
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e"># For c. elegans you can would see the following 7</span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e"># I</span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e"># II</span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e"># III</span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e"># IV</span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e"># V</span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e"># X</span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e"># MtDNA</span>
+</span></span></code></pre></div><p>We can create a function so this operation is easier going forward:</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-bash" data-lang="bash"><span style="display:flex;"><span><span style="color:#66d9ef">function</span> bam_chromosomes <span style="color:#f92672">{</span>
+</span></span><span style="display:flex;"><span>    samtools idxstats $1 | cut -f <span style="color:#ae81ff">1</span> | grep -v <span style="color:#e6db74">&#39;*&#39;</span>
+</span></span><span style="display:flex;"><span><span style="color:#f92672">}</span>
+</span></span></code></pre></div><h2 id="apply-an-operation-to-each-chromosome"><strong>Apply</strong> an operation to each chromosome</h2>
 <p>Here is where GNU parallel comes into play: Parallelized variant calling by chromosome:</p>
-<div class="highlight"><pre style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4"><code class="language-bash" data-lang="bash"><span style="color:#75715e">#!/bin/bash
-</span><span style="color:#75715e"></span>
-genome<span style="color:#f92672">=</span>path/to/genome.fa
-export genome <span style="color:#75715e"># This is critical!</span>
-
-<span style="color:#66d9ef">function</span> parallel_call <span style="color:#f92672">{</span>
-    bcftools mpileup <span style="color:#ae81ff">\
-</span><span style="color:#ae81ff"></span>        --fasta-ref <span style="color:#e6db74">${</span>genome<span style="color:#e6db74">}</span> <span style="color:#ae81ff">\
-</span><span style="color:#ae81ff"></span>        --regions $2 <span style="color:#ae81ff">\
-</span><span style="color:#ae81ff"></span>        --output-type u <span style="color:#ae81ff">\
-</span><span style="color:#ae81ff"></span>        $1 | <span style="color:#ae81ff">\
-</span><span style="color:#ae81ff"></span>    bcftools call --multiallelic-caller <span style="color:#ae81ff">\
-</span><span style="color:#ae81ff"></span>                  --variants-only <span style="color:#ae81ff">\
-</span><span style="color:#ae81ff"></span>                  --output-type u - &gt; <span style="color:#e6db74">${</span>1/.bam/<span style="color:#e6db74">}</span>.$2.bcf
-<span style="color:#f92672">}</span>
-
-export -f parallel_call
-
-chrom_set<span style="color:#f92672">=</span><span style="color:#e6db74">`</span>bam_chromosomes test.bam<span style="color:#e6db74">`</span>
-parallel --verbose -j <span style="color:#ae81ff">4</span> parallel_call sample_A.bam ::: <span style="color:#e6db74">${</span>chrom_set<span style="color:#e6db74">}</span>
-
-</code></pre></div><p>A few important notes regarding this step:</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-bash" data-lang="bash"><span style="display:flex;"><span><span style="color:#75715e">#!/bin/bash
+</span></span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>genome<span style="color:#f92672">=</span>path/to/genome.fa
+</span></span><span style="display:flex;"><span>export genome <span style="color:#75715e"># This is critical!</span>
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">function</span> parallel_call <span style="color:#f92672">{</span>
+</span></span><span style="display:flex;"><span>    bcftools mpileup <span style="color:#ae81ff">\
+</span></span></span><span style="display:flex;"><span>        --fasta-ref <span style="color:#e6db74">${</span>genome<span style="color:#e6db74">}</span> <span style="color:#ae81ff">\
+</span></span></span><span style="display:flex;"><span>        --regions $2 <span style="color:#ae81ff">\
+</span></span></span><span style="display:flex;"><span>        --output-type u <span style="color:#ae81ff">\
+</span></span></span><span style="display:flex;"><span>        $1 | <span style="color:#ae81ff">\
+</span></span></span><span style="display:flex;"><span>    bcftools call --multiallelic-caller <span style="color:#ae81ff">\
+</span></span></span><span style="display:flex;"><span>                  --variants-only <span style="color:#ae81ff">\
+</span></span></span><span style="display:flex;"><span>                  --output-type u - &gt; <span style="color:#e6db74">${</span>1/.bam/<span style="color:#e6db74">}</span>.$2.bcf
+</span></span><span style="display:flex;"><span><span style="color:#f92672">}</span>
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>export -f parallel_call
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>chrom_set<span style="color:#f92672">=</span><span style="color:#e6db74">`</span>bam_chromosomes test.bam<span style="color:#e6db74">`</span>
+</span></span><span style="display:flex;"><span>parallel --verbose -j <span style="color:#ae81ff">4</span> parallel_call sample_A.bam ::: <span style="color:#e6db74">${</span>chrom_set<span style="color:#e6db74">}</span>
+</span></span></code></pre></div><p>A few important notes regarding this step:</p>
 <ul>
 <li>You must export any variables you use within a parallelized function. That is what I am doing here with the reference <code>genome</code> variable.</li>
-<li><code>bcftools mpileup</code> outputs an uncompressed pileup (<code>--output-type=u</code>). This is done for efficiency sake - there is no reason to pipe a compressed form of data for it to need to be uncompressed by the next tool.</li>
+<li><code>bcftools mpileup</code> outputs an uncompressed pileup (<code>--output-type=u</code>). This is done for efficiency&rsquo;s sake - there is no reason to pipe a compressed form of data for it to need to be uncompressed by the next tool.</li>
 <li>Similarly, I also output an uncompressed set of variant calls <code>${1/.bam/}.$2.bcf</code> because these are temporary files that we will remove later.</li>
-<li>Finally, I use a variable substitution to remove the extension from the bam and to generate a <code>&lt;sample&gt;.&lt;chromsome&gt;.bcf</code> filename: <code>${1/.bam/}.$2.bcf</code> → <code>sample_A.I.bam</code>, <code>sample_A.II.bam</code>, etc. This prevents filename collisions if we are calling many samples simultaneously.</li>
+<li>Finally, I use a variable substitution to remove the extension from the bam and to generate a <code>&lt;sample&gt;.&lt;chromosome&gt;.bcf</code> filename: <code>${1/.bam/}.$2.bcf</code> → <code>sample_A.I.bam</code>, <code>sample_A.II.bam</code>, etc. This prevents filename collisions if we are calling many samples simultaneously.</li>
 </ul>
-<h2 id="__combine__-the-variant-calls"><strong>Combine</strong> the variant calls.</h2>
-<p>Once we have completed variant calling we need to combine everything back in the right order. We can use a bash array to add a prefix and suffix to the list of chromosomes to reconstruct the output filenames and concatenate them into a single file.</p>
-<div class="highlight"><pre style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4"><code class="language-bash" data-lang="bash"><span style="color:#75715e"># Generate an array of the resulting files</span>
-<span style="color:#75715e"># to be concatenated.</span>
-sample_name<span style="color:#f92672">=</span><span style="color:#e6db74">&#34;sample_A&#34;</span>
-set -- <span style="color:#e6db74">`</span>echo $chrom_set | tr <span style="color:#e6db74">&#34;\n&#34;</span> <span style="color:#e6db74">&#34; &#34;</span><span style="color:#e6db74">`</span>
-set -- <span style="color:#e6db74">&#34;</span><span style="color:#e6db74">${</span>@/#/<span style="color:#e6db74">${</span>sample_name<span style="color:#e6db74">}</span>.<span style="color:#e6db74">}</span><span style="color:#e6db74">&#34;</span> <span style="color:#f92672">&amp;&amp;</span> set -- <span style="color:#e6db74">&#34;</span><span style="color:#e6db74">${</span>@/%/.bcf<span style="color:#e6db74">}</span><span style="color:#e6db74">&#34;</span>
-<span style="color:#75715e"># This will generate a list of the output files:</span>
-<span style="color:#75715e"># sample_A.I.bcf sample_B.II.bcf etc.</span>
-
-set -- <span style="color:#e6db74">&#34;</span><span style="color:#e6db74">${</span>@/#/test.<span style="color:#e6db74">}</span><span style="color:#e6db74">&#34;</span> <span style="color:#f92672">&amp;&amp;</span> set -- <span style="color:#e6db74">&#34;</span><span style="color:#e6db74">${</span>@/%/.bcf<span style="color:#e6db74">}</span><span style="color:#e6db74">&#34;</span>
-
-<span style="color:#75715e"># Output compressed result</span>
-bcftools concat $@ --output-type b &gt; $sample_name.bcf
-
-<span style="color:#75715e"># Remove intermediate files</span>
-rm $@
-</code></pre></div><p>To ensure the intermediate files are removed even when errors occur you should use a <a href="http://redsymbol.net/articles/bash-exit-traps/">bash trap</a>.</p>
+<h2 id="combine-the-variant-calls"><strong>Combine</strong> the variant calls.</h2>
+<p>Once we have completed variant calling, we need to combine everything back in the right order. We can use a bash array to add a prefix and suffix to the list of chromosomes to reconstruct the output filenames and concatenate them into a single file.</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-bash" data-lang="bash"><span style="display:flex;"><span><span style="color:#75715e"># Generate an array of the resulting files</span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e"># to be concatenated.</span>
+</span></span><span style="display:flex;"><span>sample_name<span style="color:#f92672">=</span><span style="color:#e6db74">&#34;sample_A&#34;</span>
+</span></span><span style="display:flex;"><span>set -- <span style="color:#e6db74">`</span>echo $chrom_set | tr <span style="color:#e6db74">&#34;\n&#34;</span> <span style="color:#e6db74">&#34; &#34;</span><span style="color:#e6db74">`</span>
+</span></span><span style="display:flex;"><span>set -- <span style="color:#e6db74">&#34;</span><span style="color:#e6db74">${</span>@/#/<span style="color:#e6db74">${</span>sample_name<span style="color:#e6db74">}</span>.<span style="color:#e6db74">}</span><span style="color:#e6db74">&#34;</span> <span style="color:#f92672">&amp;&amp;</span> set -- <span style="color:#e6db74">&#34;</span><span style="color:#e6db74">${</span>@/%/.bcf<span style="color:#e6db74">}</span><span style="color:#e6db74">&#34;</span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e"># This will generate a list of the output files:</span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e"># sample_A.I.bcf sample_B.II.bcf etc.</span>
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>set -- <span style="color:#e6db74">&#34;</span><span style="color:#e6db74">${</span>@/#/test.<span style="color:#e6db74">}</span><span style="color:#e6db74">&#34;</span> <span style="color:#f92672">&amp;&amp;</span> set -- <span style="color:#e6db74">&#34;</span><span style="color:#e6db74">${</span>@/%/.bcf<span style="color:#e6db74">}</span><span style="color:#e6db74">&#34;</span>
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e"># Output compressed result</span>
+</span></span><span style="display:flex;"><span>bcftools concat $@ --output-type b &gt; $sample_name.bcf
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e"># Remove intermediate files</span>
+</span></span><span style="display:flex;"><span>rm $@
+</span></span></code></pre></div><p>To ensure the intermediate files are removed even when errors occur, you should use a <a href="http://redsymbol.net/articles/bash-exit-traps/">bash trap</a>.</p>
 <h1 id="summary">Summary</h1>
-<p>GNU Parallel can greatly speed up simple parallelization scenerios. Additional code is often required to handle the &ldquo;splitting&rdquo; and &ldquo;combining&rdquo; steps, but this can allow for tremendous efficiency gains.</p>
+<p>GNU Parallel can greatly speed up simple parallelization scenarios. Additional code is often required to handle the &ldquo;splitting&rdquo; and &ldquo;combining&rdquo; steps, but this can allow for tremendous efficiency gains.</p>
 </div>
   
         <div id='comments'></div>
@@ -259,15 +264,15 @@ rm $@
 
   <div class='cb'></div>
 <footer class="content-width mt3 mb4 f6 center ph3 gray tc tl-l">
-    <a href="http://creativecommons.org/licenses/by/3.0/deed.en_US" class='cc'>CC</a>
+    <a href="https://creativecommons.org/licenses/by-sa/4.0/" class='cc' title="Creative Commons Attribution-ShareAlike 4.0 International License">CC</a>
     <br /><br />
 </footer>
   
 
 
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/tocbot/4.4.2/tocbot.min.js"></script>
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/tocbot/4.4.2/tocbot.css">
+<script src="/vendor/tocbot/tocbot.min.d40d0ac62013e692bc18358b968815c91339211cf6df1da77dee2bd3db34b7fa.js" integrity="sha256-1A0KxiAT5pK8GDWLlogVyRM5IRz23x2nfe4r09s0t/o="></script>
+<link rel="stylesheet" href="/vendor/tocbot/tocbot.cd3374afed0e29a22fdb1a9e34d218c4d934a5627af88a8f19cd620e0573585d.css" integrity="sha256-zTN0r&#43;0OKaIv2xqeNNIYxNk0pWJ6&#43;IqPGc1iDgVzWF0=">
 <style>.is-active-link::before { background-color: var(--secondary-color); }</style>
 
 
@@ -321,7 +326,7 @@ if (document.getElementById("contents-list") !== null && document.getElementsByC
 
 
 
-  <script src='https://www.danielecook.com/js/instantclick.js' integrity="" data-no-instant></script>
+  <script src='/js/instantclick.bef6d6fc548b159f3ba2e041e0573beee74ec149a61f0dc5ba22239f80a6830d.js' integrity="sha256-vvbW/FSLFZ87ouBB4Fc77udOwUmmHw3FuiIjn4Cmgw0=" data-no-instant></script>
     <script data-no-instant>
 
     function utterances(index) {
@@ -342,20 +347,6 @@ if (document.getElementById("contents-list") !== null && document.getElementsByC
         utterances(location.pathname + location.search)
     });
 
-
-    (function (i, s, o, g, r, a, m) {
-        i['GoogleAnalyticsObject'] = r; i[r] = i[r] || function () {
-            (i[r].q = i[r].q || []).push(arguments)
-        }, i[r].l = 1 * new Date(); a = s.createElement(o),
-            m = s.getElementsByTagName(o)[0]; a.async = 1; a.src = g; m.parentNode.insertBefore(a, m)
-        })(window, document, 'script', 'https://www.google-analytics.com/analytics.js', 'ga');
-
-        ga('create', 'UA-39176354-1', 'auto');
-
-        InstantClick.on('change', function() {
-            ga('send', 'pageview', location.pathname + location.search);
-      });
-       
 
     InstantClick.init();
     </script>
