@@ -1,0 +1,333 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta content='text/html; charset=utf-8' http-equiv='content-type' />
+
+  <title>Generate a bedfile of masked ranges from a fasta file - Daniel E. Cook</title>
+  <meta content='Generate a bedfile of masked ranges from a fasta file - Daniel E. Cook' property='title' />
+  <meta content='Generate a bedfile of masked ranges from a fasta file - Daniel E. Cook' property='og:title' />
+
+
+<meta property="og:description" content="If you are calling variants as part of a NGS experiment, you are likely considering filters such as depth and quality, and filtering low complexity regions from the variant dataset. Programs such as repeatmasker are used to identify low complexity regions, replacing repetitive sequences with N&rsquo;s. Repetitive regions have a tendency to be aligned with inappropriate reads, which results in false positives.
+If you&rsquo;ve been provided with or have generated a masked fasta file for a given genome, you can use the following script to convert a masked fasta (left) into a bed file (right) with the masked ranges." />
+<meta property="og:type" content="article" />
+<meta property="og:url" content="https://www.danielecook.com/generate-a-bedfile-of-masked-ranges-from-a-fasta-file/" />
+
+
+<meta property="article:published_time" content="2014-09-15T00:00:00&#43;00:00"/>
+
+<meta property="article:modified_time" content="2014-09-15T00:00:00&#43;00:00"/>
+
+<meta property="og:site_name" content="Daniel E. Cook" />
+
+
+
+
+<meta property="article:section" content="posts" />
+
+  <meta property="article:tag" content="FASTA" />
+  <meta property="article:tag" content="GIST" />
+
+
+<meta name="generator" content="Hugo 0.170.0">
+
+<style type="text/css">/*https://coolors.co/afd5aa-f0f2ef-a69f98-3d3d3d-8c6057*/
+:root {
+  --main-color: #309fff; 
+  --secondary-color: #ff622e;
+  --logo-text-color: #fff;
+  --body-text-color: #3d3d3d;
+  --heading-text-color: #383838;
+  --background-color: #fff;
+  --max-width: 850px;
+}</style>
+<link href='/css/tachyons.min.min.26bdac78ece02d33477c6e15098a92672062ca8c56e81dea8452cc0b5ea4c900.css' integrity="sha256-Jr2seOzgLTNHfG4VCYqSZyBiyoxW6B3qhFLMC16kyQA=" rel="stylesheet" media="screen">
+<link href='/css/styles.min.6f8a297dd167fd2f3a27bc7383f9a84d2da2303f66193ba841ceb6c5d6b3b315.css' integrity="sha256-b4opfdFn/S86J7xzg/moTS2iMD9mGTuoQc62xdazsxU=" rel="stylesheet" media="screen">
+
+
+<link rel="icon" 
+ 
+  href='/favicon.ico'
+
+type="image/x-icon"/>
+
+<link rel="alternate" type="application/rss+xml" href="https://www.danielecook.com/generate-a-bedfile-of-masked-ranges-from-a-fasta-file/feed/index.xml" title="Daniel E. Cook" />
+</head>
+<body class="global-font">
+  <div id="nav" class="content-width center">
+<nav class="flex-ns justify-between border-box pa3 pl3-l pr2-l mt1 mt0-ns" id="navbar">
+  <div class="flex">
+    <a class="f4 fw6 ttu no-underline dim bg-main-color pv1 ph2 br2" id="site-title" href='/' title="Home"></a>
+  </div>
+  
+  <div class=" flex-ns mt2 mt0-ns pv1">
+    
+      <a class="link dim dark-gray f6 dib mr2 mr3-l ttu tracked" href='/about/' title="about">about</a>
+    
+      <a class="link dim dark-gray f6 dib mr2 mr3-l ttu tracked" href='/' title="blog">blog</a>
+    
+      <a class="link dim dark-gray f6 dib mr2 mr3-l ttu tracked" href='/photos/' title="photos">photos</a>
+    
+      <a class="link dim dark-gray f6 dib mr2 mr3-l ttu tracked" href='/projects/' title="projects">projects</a>
+    
+      <a class="link dim dark-gray f6 dib mr2 mr3-l ttu tracked" href='/contact/' title="contact">contact</a>
+    
+  </div>
+  
+</nav>
+</div>
+
+  
+<main class="center mv4 content-width ph3">
+  <div class="f2 fw6 heading-color heading-font post-title">Generate a bedfile of masked ranges from a fasta file</div>
+  
+  <p class="silver f6 mt1 mb4 post-meta">
+    <time>2014-09-15</time> 
+     
+    
+    &nbsp;&nbsp;<a href='/tags/fasta' class="link silver tag">FASTA</a> &nbsp;&nbsp;<a href='/tags/gist' class="link silver tag">GIST</a> &nbsp;&nbsp; 
+    
+  </p>
+  
+  <div class="lh-copy post-content"><p>If you are calling variants as part of a <abbr title="Next Generation Sequencing">NGS</abbr> experiment, you are likely considering filters such as depth and quality, and filtering low complexity regions from the variant dataset. Programs such as <a href="http://www.repeatmasker.org/">repeatmasker</a> are used to identify low complexity regions, replacing repetitive sequences with <strong>N</strong>&rsquo;s. Repetitive regions have a tendency to be aligned with inappropriate reads, which results in false positives.</p>
+<p>If you&rsquo;ve been provided with or have generated a masked fasta file for a given genome, you can use the following script to convert a masked fasta (left) into a bed file (right) with the masked ranges.</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-fallback" data-lang="fallback"><span style="display:flex;"><span>&gt;CHROMOSOME_I 1 15072423
+</span></span><span style="display:flex;"><span>NNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN
+</span></span><span style="display:flex;"><span>NNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN
+</span></span><span style="display:flex;"><span>NNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN
+</span></span><span style="display:flex;"><span>NNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN
+</span></span><span style="display:flex;"><span>NNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN
+</span></span><span style="display:flex;"><span>NNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN
+</span></span><span style="display:flex;"><span>NNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN
+</span></span><span style="display:flex;"><span>NNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN
+</span></span><span style="display:flex;"><span>NNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN
+</span></span><span style="display:flex;"><span>NNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN
+</span></span><span style="display:flex;"><span>NNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN
+</span></span><span style="display:flex;"><span>NNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN
+</span></span><span style="display:flex;"><span>NNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN
+</span></span><span style="display:flex;"><span>NNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN
+</span></span><span style="display:flex;"><span>NNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN
+</span></span><span style="display:flex;"><span>NNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN
+</span></span><span style="display:flex;"><span>NNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN
+</span></span><span style="display:flex;"><span>NNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN
+</span></span><span style="display:flex;"><span>NNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN
+</span></span><span style="display:flex;"><span>NNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN
+</span></span><span style="display:flex;"><span>NNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN
+</span></span><span style="display:flex;"><span>NNNNNNNNNNNGTTTGTTNNNNNNNNNNNNNNNNN
+</span></span><span style="display:flex;"><span>NNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN
+</span></span><span style="display:flex;"><span>TATTAAAAACTGTTCNNNNNNNNNNNNNNNNNNNN
+</span></span></code></pre></div><div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-text" data-lang="text"><span style="display:flex;"><span>chrI    0   4831
+</span></span><span style="display:flex;"><span>chrI    4869    5146
+</span></span><span style="display:flex;"><span>chrI    5181    5305
+</span></span><span style="display:flex;"><span>chrI    5340    5677
+</span></span><span style="display:flex;"><span>chrI    5706    7409
+</span></span><span style="display:flex;"><span>chrI    7431    9549
+</span></span><span style="display:flex;"><span>chrI    9593    9651
+</span></span><span style="display:flex;"><span>chrI    9683    9979
+</span></span><span style="display:flex;"><span>chrI    10014   18897
+</span></span><span style="display:flex;"><span>chrI    18941   19432
+</span></span><span style="display:flex;"><span>chrI    19468   19747
+</span></span><span style="display:flex;"><span>chrI    19782   19877
+</span></span><span style="display:flex;"><span>chrI    19898   21314
+</span></span><span style="display:flex;"><span>chrI    21357   24849
+</span></span><span style="display:flex;"><span>chrI    24903   27411
+</span></span><span style="display:flex;"><span>chrI    27456   27535
+</span></span><span style="display:flex;"><span>chrI    27561   28015
+</span></span><span style="display:flex;"><span>chrI    28054   28505
+</span></span><span style="display:flex;"><span>chrI    28527   28918
+</span></span><span style="display:flex;"><span>chrI    28961   30659
+</span></span><span style="display:flex;"><span>chrI    30682   39364
+</span></span><span style="display:flex;"><span>chrI    39419   42234
+</span></span><span style="display:flex;"><span>chrI    42307   56428
+</span></span><span style="display:flex;"><span>chrI    56455   57860
+</span></span></code></pre></div><p><em>Each range corresponds with a low complexity region within the fasta file.</em> The resulting bed file can be used to filter variants out of a VCF file using a tool such as bcftools.</p>
+<h2 id="usage">Usage</h2>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-bash" data-lang="bash"><span style="display:flex;"><span>python generate_masked_ranges.py &lt;fasta_file&gt; &gt; output_ranges.txt
+</span></span></code></pre></div><h2 id="script">Script</h2>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-python" data-lang="python"><span style="display:flex;"><span><span style="color:#75715e">#!bin/python</span>
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#f92672">import</span> gzip
+</span></span><span style="display:flex;"><span><span style="color:#f92672">import</span> io
+</span></span><span style="display:flex;"><span><span style="color:#f92672">import</span> sys
+</span></span><span style="display:flex;"><span><span style="color:#f92672">import</span> os
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e"># This file will generate a bedfile of the masked regions a fasta file.</span>
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e"># STDIN or arguments</span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">if</span> len(sys<span style="color:#f92672">.</span>argv) <span style="color:#f92672">&gt;</span> <span style="color:#ae81ff">1</span>:
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>    <span style="color:#75715e"># Check file type</span>
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">if</span> sys<span style="color:#f92672">.</span>argv[<span style="color:#ae81ff">1</span>]<span style="color:#f92672">.</span>endswith(<span style="color:#e6db74">&#34;.fa.gz&#34;</span>):
+</span></span><span style="display:flex;"><span>        input_fasta <span style="color:#f92672">=</span> io<span style="color:#f92672">.</span>TextIOWrapper(io<span style="color:#f92672">.</span>BufferedReader(gzip<span style="color:#f92672">.</span>open(sys<span style="color:#f92672">.</span>argv[<span style="color:#ae81ff">1</span>])))
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">elif</span> sys<span style="color:#f92672">.</span>argv[<span style="color:#ae81ff">1</span>]<span style="color:#f92672">.</span>endswith(<span style="color:#e6db74">&#34;.fa&#34;</span>) <span style="color:#f92672">or</span> sys<span style="color:#f92672">.</span>argv[<span style="color:#ae81ff">1</span>]<span style="color:#f92672">.</span>endswith(<span style="color:#e6db74">&#34;.txt&#34;</span>):
+</span></span><span style="display:flex;"><span>        input_fasta <span style="color:#f92672">=</span> file(sys<span style="color:#f92672">.</span>argv[<span style="color:#ae81ff">1</span>],<span style="color:#e6db74">&#39;r&#39;</span>)
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">else</span>:
+</span></span><span style="display:flex;"><span>        <span style="color:#66d9ef">raise</span> <span style="color:#a6e22e">Exception</span>(<span style="color:#e6db74">&#34;Unsupported File Type&#34;</span>)
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">else</span>:
+</span></span><span style="display:flex;"><span>    print <span style="color:#e6db74">&#34;&#34;&#34;
+</span></span></span><span style="display:flex;"><span><span style="color:#e6db74">    </span><span style="color:#ae81ff">\t</span><span style="color:#e6db74">Usage:</span><span style="color:#ae81ff">\n\t\t</span><span style="color:#e6db74">generate_masked_ranges.py &lt;fasta file | .fa or .fa.gz&gt; &lt;chrome find&gt; &lt;chrome replace&gt;
+</span></span></span><span style="display:flex;"><span><span style="color:#e6db74">    
+</span></span></span><span style="display:flex;"><span><span style="color:#e6db74">    </span><span style="color:#ae81ff">\t\t</span><span style="color:#e6db74">&#39;Chrome find&#39; and &#39;chrome replace&#39; are used to find and replace the name of a chromsome. For example,
+</span></span></span><span style="display:flex;"><span><span style="color:#e6db74">    </span><span style="color:#ae81ff">\t\t</span><span style="color:#e6db74">replacing CHROMSOME_I with chr1 can be accomplished by using the command as follows:
+</span></span></span><span style="display:flex;"><span><span style="color:#e6db74">    </span><span style="color:#ae81ff">\t\t\t</span><span style="color:#e6db74">python generate_masked_ranges.py my_fasta.fa CHROMSOME_ chr
+</span></span></span><span style="display:flex;"><span><span style="color:#e6db74">    </span><span style="color:#ae81ff">\t\t</span><span style="color:#e6db74">Output is to stdout
+</span></span></span><span style="display:flex;"><span><span style="color:#e6db74">    &#34;&#34;&#34;</span>
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">raise</span> <span style="color:#a6e22e">SystemExit</span>
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>n, state <span style="color:#f92672">=</span> <span style="color:#ae81ff">0</span>, <span style="color:#ae81ff">0</span> <span style="color:#75715e"># line, character, state (0=Out of gap; 1=In Gap)</span>
+</span></span><span style="display:flex;"><span>chrom, start, end <span style="color:#f92672">=</span> <span style="color:#66d9ef">None</span>, <span style="color:#66d9ef">None</span>, <span style="color:#66d9ef">None</span>
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">with</span> input_fasta <span style="color:#66d9ef">as</span> f:
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">for</span> line <span style="color:#f92672">in</span> f:
+</span></span><span style="display:flex;"><span>        line <span style="color:#f92672">=</span> line<span style="color:#f92672">.</span>replace(<span style="color:#e6db74">&#34;</span><span style="color:#ae81ff">\n</span><span style="color:#e6db74">&#34;</span>,<span style="color:#e6db74">&#34;&#34;</span>)
+</span></span><span style="display:flex;"><span>        <span style="color:#66d9ef">if</span> line<span style="color:#f92672">.</span>startswith(<span style="color:#e6db74">&#34;&gt;&#34;</span>):
+</span></span><span style="display:flex;"><span>            <span style="color:#75715e"># Print end range</span>
+</span></span><span style="display:flex;"><span>            <span style="color:#66d9ef">if</span> state <span style="color:#f92672">==</span> <span style="color:#ae81ff">1</span>:
+</span></span><span style="display:flex;"><span>                print <span style="color:#e6db74">&#39;</span><span style="color:#ae81ff">\t</span><span style="color:#e6db74">&#39;</span><span style="color:#f92672">.</span>join([chrom ,str(start), str(n)])
+</span></span><span style="display:flex;"><span>                start, end, state  <span style="color:#f92672">=</span> <span style="color:#ae81ff">0</span>, <span style="color:#ae81ff">0</span>, <span style="color:#ae81ff">0</span>
+</span></span><span style="display:flex;"><span>            n <span style="color:#f92672">=</span> <span style="color:#ae81ff">0</span> <span style="color:#75715e"># Reset character</span>
+</span></span><span style="display:flex;"><span>            chrom <span style="color:#f92672">=</span> line<span style="color:#f92672">.</span>split(<span style="color:#e6db74">&#34; &#34;</span>)[<span style="color:#ae81ff">0</span>]<span style="color:#f92672">.</span>replace(<span style="color:#e6db74">&#34;&gt;&#34;</span>,<span style="color:#e6db74">&#34;&#34;</span>)
+</span></span><span style="display:flex;"><span>            <span style="color:#75715e"># If user specifies, replace chromosome as well</span>
+</span></span><span style="display:flex;"><span>            <span style="color:#66d9ef">if</span> len(sys<span style="color:#f92672">.</span>argv) <span style="color:#f92672">&gt;</span> <span style="color:#ae81ff">2</span>:
+</span></span><span style="display:flex;"><span>                chrom <span style="color:#f92672">=</span> chrom<span style="color:#f92672">.</span>replace(sys<span style="color:#f92672">.</span>argv[<span style="color:#ae81ff">2</span>],sys<span style="color:#f92672">.</span>argv[<span style="color:#ae81ff">3</span>])
+</span></span><span style="display:flex;"><span>        <span style="color:#66d9ef">else</span>:
+</span></span><span style="display:flex;"><span>            <span style="color:#66d9ef">for</span> char <span style="color:#f92672">in</span> line:
+</span></span><span style="display:flex;"><span>                <span style="color:#66d9ef">if</span> state <span style="color:#f92672">==</span> <span style="color:#ae81ff">0</span> <span style="color:#f92672">and</span> char <span style="color:#f92672">==</span> <span style="color:#e6db74">&#34;N&#34;</span>:
+</span></span><span style="display:flex;"><span>                    state <span style="color:#f92672">=</span> <span style="color:#ae81ff">1</span>
+</span></span><span style="display:flex;"><span>                    start <span style="color:#f92672">=</span> n
+</span></span><span style="display:flex;"><span>                <span style="color:#66d9ef">elif</span> state <span style="color:#f92672">==</span> <span style="color:#ae81ff">1</span> <span style="color:#f92672">and</span> char <span style="color:#f92672">!=</span> <span style="color:#e6db74">&#34;N&#34;</span>:
+</span></span><span style="display:flex;"><span>                    state <span style="color:#f92672">=</span> <span style="color:#ae81ff">0</span>
+</span></span><span style="display:flex;"><span>                    end <span style="color:#f92672">=</span> n
+</span></span><span style="display:flex;"><span>                    print <span style="color:#e6db74">&#39;</span><span style="color:#ae81ff">\t</span><span style="color:#e6db74">&#39;</span><span style="color:#f92672">.</span>join([chrom ,str(start), str(end)])
+</span></span><span style="display:flex;"><span>                <span style="color:#66d9ef">else</span>:
+</span></span><span style="display:flex;"><span>                    <span style="color:#66d9ef">pass</span>
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>                n <span style="color:#f92672">+=</span> <span style="color:#ae81ff">1</span> <span style="color:#75715e"># First base is 0 in bed format.</span>
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e"># Print mask close if on the last chromosome.</span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">if</span> state <span style="color:#f92672">==</span> <span style="color:#ae81ff">1</span>:
+</span></span><span style="display:flex;"><span>            print <span style="color:#e6db74">&#39;</span><span style="color:#ae81ff">\t</span><span style="color:#e6db74">&#39;</span><span style="color:#f92672">.</span>join([chrom ,str(start), str(n)])
+</span></span><span style="display:flex;"><span>            start, end, state  <span style="color:#f92672">=</span> <span style="color:#ae81ff">0</span>, <span style="color:#ae81ff">0</span>, <span style="color:#ae81ff">0</span>
+</span></span></code></pre></div></div>
+  
+        <div id='comments'></div>
+  
+</main>
+
+   
+
+
+
+
+
+
+<div class="tl fixed list-pages lh-copy" id="contents-list"></div>
+
+
+
+
+<div class="pagination tc tr-l db fixed-l bottom-2-l right-2-l mb3 mb0-l">
+  
+<a id="scroll-to-top" class="f6 o-0 link br2 ph2 pv1 mb1 bg-main-color pointer" onclick="topFunction()" style="color: #fff; visibility: hidden; display: none; transition: opacity .5s, visibility .5s;" title="back to top">back to top</a>
+<br>
+  <p class="mb0 mt2 next_prev">
+  ← <a href="https://www.danielecook.com/generate-fasta-sequence-lengths/">prev post</a>
+  &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+  <a href="https://www.danielecook.com/calculate-depth-and-breadth-of-coverage-from-a-bam-file/">next post</a> →
+  </p>
+</div>
+
+
+
+  <div class='cb'></div>
+<footer class="content-width mt3 mb4 f6 center ph3 gray tc tl-l">
+    <a href="https://creativecommons.org/licenses/by-sa/4.0/" class='cc' title="Creative Commons Attribution-ShareAlike 4.0 International License">CC</a>
+    <br /><br />
+</footer>
+  
+
+
+
+<script src="/vendor/tocbot/tocbot.min.d40d0ac62013e692bc18358b968815c91339211cf6df1da77dee2bd3db34b7fa.js" integrity="sha256-1A0KxiAT5pK8GDWLlogVyRM5IRz23x2nfe4r09s0t/o="></script>
+<link rel="stylesheet" href="/vendor/tocbot/tocbot.cd3374afed0e29a22fdb1a9e34d218c4d934a5627af88a8f19cd620e0573585d.css" integrity="sha256-zTN0r&#43;0OKaIv2xqeNNIYxNk0pWJ6&#43;IqPGc1iDgVzWF0=">
+<style>.is-active-link::before { background-color: var(--secondary-color); }</style>
+
+
+
+
+<script type="text/javascript">
+var prevScrollpos = window.pageYOffset;
+window.onscroll = function() {
+  var currentScrollPos = window.pageYOffset;
+
+
+  
+  if (document.body.scrollTop > 1000 || document.documentElement.scrollTop > 1000) {
+      document.getElementById("scroll-to-top").style.display = "inline";
+      document.getElementById("scroll-to-top").style.visibility = "visible";
+      document.getElementById("scroll-to-top").style.opacity = "1";
+  } else {
+      document.getElementById("scroll-to-top").style.visibility = "hidden";
+      document.getElementById("scroll-to-top").style.opacity = "0";
+  }
+  
+  prevScrollpos = currentScrollPos;
+}
+
+
+function topFunction() {
+  document.body.scrollTop = 0; 
+  document.documentElement.scrollTop = 0; 
+}
+
+
+
+
+
+
+if (document.getElementById("contents-list") !== null && document.getElementsByClassName("post-content").length !== 0) { 
+  tocbot.init({
+    
+    tocSelector: '#contents-list',
+    
+    contentSelector: '.post-content',
+    
+    headingSelector: 'h1, h2, h3',
+  });
+}
+
+
+</script>
+
+
+
+
+
+  <script src='/js/instantclick.bef6d6fc548b159f3ba2e041e0573beee74ec149a61f0dc5ba22239f80a6830d.js' integrity="sha256-vvbW/FSLFZ87ouBB4Fc77udOwUmmHw3FuiIjn4Cmgw0=" data-no-instant></script>
+    <script data-no-instant>
+
+    function utterances(index) {
+        var discussion = document.getElementById('comments');
+        if (!discussion) {
+            return;
+        }
+        var script = document.createElement('script');
+        script.src = 'https://utteranc.es/client.js';
+        script.setAttribute('repo', 'danielecook/danielecook.com');
+        script.setAttribute('issue-term', index);
+        script.setAttribute('theme', 'github-light');
+        script.setAttribute('crossorigin', 'anonymous');
+        discussion.appendChild(script);
+    }
+
+    InstantClick.on('change', function() {
+        utterances(location.pathname + location.search)
+    });
+
+
+    InstantClick.init();
+    </script>
+</body>
+</html>

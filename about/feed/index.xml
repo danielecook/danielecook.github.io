@@ -2155,10 +2155,10 @@ PMID: &lt;a href=&#34;http://www.ncbi.nlm.nih.gov/pubmed/27312411&#34;&gt;273124
     </item>
     
     <item>
-      <title>Generate a bedfile of masked ranges a fasta file</title>
-      <link>https://www.danielecook.com/generate-a-bedfile-of-masked-ranges-a-fasta-file/</link>
+      <title>Generate a bedfile of masked ranges from a fasta file</title>
+      <link>https://www.danielecook.com/generate-a-bedfile-of-masked-ranges-from-a-fasta-file/</link>
       <pubDate>Mon, 15 Sep 2014 00:00:00 +0000</pubDate>
-      <guid>https://www.danielecook.com/generate-a-bedfile-of-masked-ranges-a-fasta-file/</guid>
+      <guid>https://www.danielecook.com/generate-a-bedfile-of-masked-ranges-from-a-fasta-file/</guid>
       <description>&lt;p&gt;If you are calling variants as part of a &lt;abbr title=&#34;Next Generation Sequencing&#34;&gt;NGS&lt;/abbr&gt; experiment, you are likely considering filters such as depth and quality, and filtering low complexity regions from the variant dataset. Programs such as &lt;a href=&#34;http://www.repeatmasker.org/&#34;&gt;repeatmasker&lt;/a&gt; are used to identify low complexity regions, replacing repetitive sequences with &lt;strong&gt;N&lt;/strong&gt;&amp;rsquo;s. Repetitive regions have a tendency to be aligned with inappropriate reads, which results in false positives.&lt;/p&gt;
 &lt;p&gt;If you&amp;rsquo;ve been provided with or have generated a masked fasta file for a given genome, you can use the following script to convert a masked fasta (left) into a bed file (right) with the masked ranges.&lt;/p&gt;
 &lt;div class=&#34;highlight&#34;&gt;&lt;pre tabindex=&#34;0&#34; style=&#34;color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;&#34;&gt;&lt;code class=&#34;language-fallback&#34; data-lang=&#34;fallback&#34;&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;&amp;gt;CHROMOSOME_I 1 15072423
