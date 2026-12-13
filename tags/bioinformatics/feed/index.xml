@@ -2058,7 +2058,7 @@ PMID: &lt;a href=&#34;http://www.ncbi.nlm.nih.gov/pubmed/27312411&#34;&gt;273124
 &lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;&lt;span style=&#34;color:#75715e&#34;&gt;# Perform quality control&lt;/span&gt;
 &lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;parallel fastqc &lt;span style=&#34;color:#f92672&#34;&gt;{}&lt;/span&gt; ::: *.fastq.gz
 &lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;h2 id=&#34;update-sra-explorer-2019-06-20&#34;&gt;Update: SRA Explorer (2019-06-20)&lt;/h2&gt;
-&lt;p&gt;The &lt;a href=&#34;https://ewels.github.io/sra-explorer/#&#34;&gt;SRA Explorer&lt;/a&gt; by &lt;a href=&#34;http://phil.ewels.co.uk/&#34;&gt;Phil Ewels&lt;/a&gt; can be used to generate a collection of SRA datasets and direct download links for their FASTQs.&lt;/p&gt;
+&lt;p&gt;The &lt;a href=&#34;https://ewels.github.io/sra-explorer/&#34;&gt;SRA Explorer&lt;/a&gt; by &lt;a href=&#34;http://phil.ewels.co.uk/&#34;&gt;Phil Ewels&lt;/a&gt; can be used to generate a collection of SRA datasets and direct download links for their FASTQs.&lt;/p&gt;
 </description>
     </item>
     
@@ -2157,10 +2157,10 @@ PMID: &lt;a href=&#34;http://www.ncbi.nlm.nih.gov/pubmed/27312411&#34;&gt;273124
     </item>
     
     <item>
-      <title>Generate a bedfile of masked ranges from a fasta file</title>
-      <link>https://www.danielecook.com/generate-a-bedfile-of-masked-ranges-from-a-fasta-file/</link>
+      <title>Generate a bedfile of masked ranges a fasta file</title>
+      <link>https://www.danielecook.com/generate-a-bedfile-of-masked-ranges-a-fasta-file/</link>
       <pubDate>Mon, 15 Sep 2014 00:00:00 +0000</pubDate>
-      <guid>https://www.danielecook.com/generate-a-bedfile-of-masked-ranges-from-a-fasta-file/</guid>
+      <guid>https://www.danielecook.com/generate-a-bedfile-of-masked-ranges-a-fasta-file/</guid>
       <description>&lt;p&gt;If you are calling variants as part of a &lt;abbr title=&#34;Next Generation Sequencing&#34;&gt;NGS&lt;/abbr&gt; experiment, you are likely considering filters such as depth and quality, and filtering low complexity regions from the variant dataset. Programs such as &lt;a href=&#34;http://www.repeatmasker.org/&#34;&gt;repeatmasker&lt;/a&gt; are used to identify low complexity regions, replacing repetitive sequences with &lt;strong&gt;N&lt;/strong&gt;&amp;rsquo;s. Repetitive regions have a tendency to be aligned with inappropriate reads, which results in false positives.&lt;/p&gt;
 &lt;p&gt;If you&amp;rsquo;ve been provided with or have generated a masked fasta file for a given genome, you can use the following script to convert a masked fasta (left) into a bed file (right) with the masked ranges.&lt;/p&gt;
 &lt;div class=&#34;highlight&#34;&gt;&lt;pre tabindex=&#34;0&#34; style=&#34;color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;&#34;&gt;&lt;code class=&#34;language-fallback&#34; data-lang=&#34;fallback&#34;&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;&amp;gt;CHROMOSOME_I 1 15072423
@@ -2386,7 +2386,7 @@ PMID: &lt;a href=&#34;http://www.ncbi.nlm.nih.gov/pubmed/27312411&#34;&gt;273124
 &lt;ul&gt;
 &lt;li&gt;&lt;strong&gt;Pack less stuff!&lt;/strong&gt; – I had way too much. In fact, I wound up breaking two spokes on the second day.&lt;/li&gt;
 &lt;li&gt;&lt;strong&gt;Shorten the days&lt;/strong&gt; – Having never gone more than 40 miles in a single day, I decided to go 108 on the first day. Yeah. I probably should have gone more like 60-70 each day. By the time I got to my destination each day I was too tired to do anything. Part of the experience is seeing new places.&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;Get a proper touring bike&lt;/strong&gt; – I didn’t use a touring bike because I don’t have one (yet). I used a &lt;a href=&#34;http://www.trekbikes.com/us/en/bikes/town/fitness/fx/7_2_fx_wsd_2014/#&#34;&gt;Trek 7.2&lt;/a&gt;. My wrists hurt a lot for parts of the trip. Next time I’ll get a proper touring bike with the appropriate handlebars.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Get a proper touring bike&lt;/strong&gt; – I didn’t use a touring bike because I don’t have one (yet). I used a &lt;a href=&#34;http://www.trekbikes.com/us/en/bikes/town/fitness/fx/7_2_fx_wsd_2014/&#34;&gt;Trek 7.2&lt;/a&gt;. My wrists hurt a lot for parts of the trip. Next time I’ll get a proper touring bike with the appropriate handlebars.&lt;/li&gt;
 &lt;/ul&gt;
 &lt;div class=&#34;text-center&#34;&gt;
   &lt;img src=&#34;https://www.danielecook.com/Screen-Shot-2014-07-12-at-7.27.56-PM1.png&#34; alt=&#34;Trip around Lake Michigan&#34;  class=&#34;thumbnail&#34; style=&#34;margin:auto;&#34; /&gt;&lt;small&gt;&lt;span style=&#34;color:#4792f3&#34;&gt;Day 1&lt;/span&gt; · &lt;span style=&#34;color:Red&#34;&gt;Day 2&lt;/span&gt; · &lt;span style=&#34;color:#fba43c&#34;&gt;Ferry&lt;/span&gt; · &lt;span style=&#34;color:Green&#34;&gt;Day 3&lt;/span&gt;&lt;/small&gt;
@@ -2748,7 +2748,7 @@ What are your thoughts? How could this be improved?&lt;/li&gt;
       <guid>https://www.danielecook.com/downloading-and-storing-bioinformatic-databases-locally/</guid>
       <description>&lt;p&gt;If you need to annotate biological data, there are plenty of resources online (UCSC Genome Browser, BioMart), and plenty of programmatic tools to interact with these databases as well. But if you are going to be annotating a large dataset (like ChIP-Seq or RNA-Seq data), you will probably not want to rely on web-based services because a) it is inefficient and b) you may get throttled or banned.&lt;/p&gt;
 &lt;p&gt;If you use &lt;strong&gt;Python&lt;/strong&gt;, it is easy to download and store data in an SQLite database. This allows you to query the database using SQL and quickly and efficiently annotate large datasets.&lt;/p&gt;
-&lt;p&gt;Below is what I have done for HapMap allele frequency data (&lt;a href=&#34;http://hapmap.ncbi.nlm.nih.gov/downloads/genotypes/2010-08_phaseII+III/forward/&#34;&gt;2010-08_phaseII+III&lt;/a&gt;), and it allows me to retrieve allele frequency data from 26,278,275 rows across 11 populations instantly. The database itself is 3.22 GB. A zipped version (~1 GB) is available &lt;a href=&#34;https://drive.google.com/file/d/0B_6qjHtu65BDdmFBeXdGeEc2STQ/edit?usp=sharing&#34;&gt;here&lt;/a&gt;.&lt;/p&gt;
+&lt;p&gt;Below is what I have done for HapMap allele frequency data (&lt;a href=&#34;http://hapmap.ncbi.nlm.nih.gov/downloads/genotypes/2010-08_phaseII&amp;#43;III/forward/&#34;&gt;2010-08_phaseII+III&lt;/a&gt;), and it allows me to retrieve allele frequency data from 26,278,275 rows across 11 populations instantly. The database itself is 3.22 GB. A zipped version (~1 GB) is available &lt;a href=&#34;https://drive.google.com/file/d/0B_6qjHtu65BDdmFBeXdGeEc2STQ/edit?usp=sharing&#34;&gt;here&lt;/a&gt;.&lt;/p&gt;
 &lt;p&gt;&lt;a href=&#34;https://www.danielecook.com/Screen-Shot-2014-01-20-at-12.07.25-AM.png&#34;&gt;&lt;img src=&#34;https://www.danielecook.com/Screen-Shot-2014-01-20-at-12.07.25-AM.png&#34; /&gt;&lt;/a&gt;&lt;/p&gt;
 &lt;p&gt;You will need sqlalchemy for this script to work. Install using &lt;code&gt;pip install sqlalchemy&lt;/code&gt;.&lt;/p&gt;
 &lt;div class=&#34;highlight&#34;&gt;&lt;pre tabindex=&#34;0&#34; style=&#34;color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;&#34;&gt;&lt;code class=&#34;language-python&#34; data-lang=&#34;python&#34;&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;&lt;span style=&#34;color:#75715e&#34;&gt;#! /usr/local/bin/Python&lt;/span&gt;

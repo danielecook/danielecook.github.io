@@ -2,10 +2,16 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
   xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
-    <loc>https://www.danielecook.com/a-tool-for-writing-tils-today-i-learned/</loc>
-    <lastmod>2020-04-22T01:15:53+00:00</lastmod>
-  </url><url>
     <loc>https://www.danielecook.com/</loc>
+    <lastmod>2026-11-26T00:00:00+00:00</lastmod>
+  </url><url>
+    <loc>https://www.danielecook.com/projects/</loc>
+    <lastmod>2026-11-26T00:00:00+00:00</lastmod>
+  </url><url>
+    <loc>https://www.danielecook.com/projects/spindle/</loc>
+    <lastmod>2026-11-26T00:00:00+00:00</lastmod>
+  </url><url>
+    <loc>https://www.danielecook.com/a-tool-for-writing-tils-today-i-learned/</loc>
     <lastmod>2020-04-22T01:15:53+00:00</lastmod>
   </url><url>
     <loc>https://www.danielecook.com/tags/nim/</loc>
@@ -90,9 +96,6 @@
     <lastmod>2019-06-21T00:00:00+00:00</lastmod>
   </url><url>
     <loc>https://www.danielecook.com/projects/hntrending/</loc>
-    <lastmod>2018-09-24T00:00:00+00:00</lastmod>
-  </url><url>
-    <loc>https://www.danielecook.com/projects/</loc>
     <lastmod>2018-09-24T00:00:00+00:00</lastmod>
   </url><url>
     <loc>https://www.danielecook.com/projects/iex-api-python/</loc>
@@ -206,7 +209,7 @@
     <loc>https://www.danielecook.com/tags/fasta/</loc>
     <lastmod>2014-09-15T00:00:00+00:00</lastmod>
   </url><url>
-    <loc>https://www.danielecook.com/generate-a-bedfile-of-masked-ranges-from-a-fasta-file/</loc>
+    <loc>https://www.danielecook.com/generate-a-bedfile-of-masked-ranges-a-fasta-file/</loc>
     <lastmod>2014-09-15T00:00:00+00:00</lastmod>
   </url><url>
     <loc>https://www.danielecook.com/generate-fasta-sequence-lengths/</loc>
@@ -287,7 +290,5 @@
     <loc>https://www.danielecook.com/about/</loc>
   </url><url>
     <loc>https://www.danielecook.com/contact/</loc>
-  </url><url>
-    <loc>https://www.danielecook.com/photos/</loc>
   </url>
 </urlset>

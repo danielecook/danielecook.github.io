@@ -97,7 +97,7 @@ The function vcf_chromosomes extracts chromosome names from a VCF file using bcf
   <meta property="article:tag" content="VCF" />
 
 
-<meta name="generator" content="Hugo 0.170.0">
+<meta name="generator" content="Hugo 0.172.2">
 
 <style type="text/css">/*https://coolors.co/afd5aa-f0f2ef-a69f98-3d3d3d-8c6057*/
 :root {
@@ -338,8 +338,6 @@ type="image/x-icon"/>
 
 
 
-<script src="/vendor/tocbot/tocbot.min.d40d0ac62013e692bc18358b968815c91339211cf6df1da77dee2bd3db34b7fa.js" integrity="sha256-1A0KxiAT5pK8GDWLlogVyRM5IRz23x2nfe4r09s0t/o="></script>
-<link rel="stylesheet" href="/vendor/tocbot/tocbot.cd3374afed0e29a22fdb1a9e34d218c4d934a5627af88a8f19cd620e0573585d.css" integrity="sha256-zTN0r&#43;0OKaIv2xqeNNIYxNk0pWJ6&#43;IqPGc1iDgVzWF0=">
 <style>.is-active-link::before { background-color: var(--secondary-color); }</style>
 
 
@@ -375,7 +373,7 @@ function topFunction() {
 
 
 
-if (document.getElementById("contents-list") !== null && document.getElementsByClassName("post-content").length !== 0) { 
+if (typeof tocbot !== "undefined" && document.getElementById("contents-list") !== null && document.getElementsByClassName("post-content").length !== 0) { 
   tocbot.init({
     
     tocSelector: '#contents-list',
